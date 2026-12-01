@@ -1,0 +1,226 @@
+
+.student-catalogue-page {
+  min-height: 100vh;
+  background: #F7F3ED;
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+}
+
+.student-catalogue-main {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 26px 3.75% 32px;
+}
+
+/* Heading */
+
+.catalogue-heading h1 {
+  margin: 0;
+  color: #244B3D;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.25;
+}
+
+.catalogue-heading p {
+  margin: 8px 0 0;
+  color: #858780;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Search and Filters */
+
+.student-catalogue-filters {
+  display: grid;
+  grid-template-columns:
+    minmax(250px, 2.8fr)
+    repeat(3, minmax(135px, 1fr))
+    minmax(165px, 1.2fr);
+
+  gap: 14px;
+  align-items: center;
+
+  margin-top: 24px;
+  padding: 20px 21px;
+
+  border: 1px solid rgba(36, 37, 34, 0.10);
+  border-radius: 14px;
+
+  background: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(36, 37, 34, 0.035);
+}
+
+/* Input and Select Dimensions */
+
+.student-catalogue-filters input,
+.student-catalogue-filters select {
+  width: 100%;
+  height: 47px;
+  min-width: 0;
+
+  padding: 0 36px 0 14px;
+
+  border: 1px solid rgba(36, 75, 61, 0.34);
+  border-radius: 10px;
+
+  outline: none;
+  background-color: #F7F3ED;
+
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+}
+
+/* Search Input */
+
+.student-catalogue-filters input {
+  padding-right: 14px;
+}
+
+.student-catalogue-filters input::placeholder {
+  color: #858780;
+}
+
+/* Custom Dropdown Arrows */
+
+.student-catalogue-filters select {
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' fill='none' stroke='%23242522' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+
+  cursor: pointer;
+}
+
+/* Sort Dropdown */
+
+.student-catalogue-filters select:last-child {
+  border-color: #244B3D;
+  color: #244B3D;
+  font-weight: 700;
+}
+
+/* Focus */
+
+.student-catalogue-filters input:focus,
+.student-catalogue-filters select:focus {
+  border-color: #244B3D;
+  box-shadow: 0 0 0 2px rgba(36, 75, 61, 0.10);
+}
+
+/* Project Grid */
+
+.student-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 48px;
+  margin-top: 40px;
+}
+
+.student-catalogue-empty {
+  grid-column: 1 / -1;
+  margin: 28px 0;
+  color: #858780;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Pagination */
+
+.catalogue-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.catalogue-pagination button {
+  min-width: 19px;
+  height: 24px;
+  padding: 0 3px;
+
+  border: 0;
+  border-radius: 5px;
+
+  background: transparent;
+  color: #244B3D;
+
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.catalogue-pagination button.active {
+  background: #E9EDE8;
+  color: #244B3D;
+}
+
+.catalogue-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.catalogue-pagination button:focus-visible {
+  outline: 2px solid #244B3D;
+  outline-offset: 2px;
+}
+
+.catalogue-pagination span {
+  color: #244B3D;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .student-catalogue-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-catalogue-filters input {
+    grid-column: 1 / -1;
+  }
+
+  .student-project-grid {
+    gap: 22px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  .student-catalogue-main {
+    padding: 25px 5% 35px;
+  }
+
+  .catalogue-heading h1 {
+    font-size: 28px;
+  }
+
+  .student-catalogue-filters {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .student-catalogue-filters input {
+    grid-column: auto;
+  }
+
+  .student-project-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 28px;
+  }
+}

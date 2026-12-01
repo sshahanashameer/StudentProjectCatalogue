@@ -1,0 +1,205 @@
+
+/* Shared student navbar */
+
+.student-navbar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 90px;
+  padding: 0 6.1%;
+  border-bottom: 1px solid rgba(36, 37, 34, 0.08);
+  background: #F7F3ED;
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+}
+
+/* Branding */
+
+.student-navbar-brand {
+  padding-left: 15px;
+  border-left: 2px solid #A3B2A9;
+  color: #242522;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Navigation */
+
+.student-navbar-links {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 68px);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.student-navbar-link {
+  position: relative;
+  padding: 10px 0;
+  color: #242522;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.student-navbar-link.active {
+  color: #244B3D;
+  font-weight: 600;
+}
+
+.student-navbar-link.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 2px;
+  background: #244B3D;
+  content: "";
+}
+
+/* Student Account */
+
+.student-navbar-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  margin-left: auto;
+}
+
+.student-account-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #244B3D;
+}
+
+.student-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Dropdown */
+
+.student-dropdown-chevron {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) scaleX(1.5);
+}
+
+.student-account-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 165px;
+  padding: 9px;
+  border: 1px solid rgba(36, 75, 61, 0.14);
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(36, 37, 34, 0.12);
+}
+
+.student-dropdown-label {
+  padding: 9px 10px;
+  color: #858780;
+  font-size: 11px;
+}
+
+.student-account-dropdown button,
+ .student-account-dropdown a {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #242522;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.student-account-dropdown button:hover,
+ .student-account-dropdown a:hover {
+  background: #E9EDE8;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .student-navbar {
+    padding: 0 4%;
+  }
+
+  .student-navbar-links {
+    gap: 24px;
+  }
+
+  .student-navbar-link {
+    font-size: 12px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .student-navbar {
+    height: auto;
+    min-height: 82px;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 5%;
+  }
+
+  .student-navbar-brand {
+    font-size: 14px;
+  }
+
+  .student-navbar-account {
+    gap: 9px;
+  }
+
+  .student-navbar-links {
+    position: static;
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-x: auto;
+    transform: none;
+  }
+
+  .student-navbar-link {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .student-navbar-links {
+    justify-content: flex-start;
+    gap: 22px;
+  }
+}

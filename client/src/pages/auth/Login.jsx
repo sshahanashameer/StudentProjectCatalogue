@@ -1,157 +1,271 @@
 
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import Navbar from "../../components/layout/Navbar";
 
-export default function Login() {
+function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // Backend authentication will be connected here.
-    console.log({ email, password });
-  };
+  const navigate = useNavigate();
 
+  // Frontend-only demonstration login
+  function handleLogin(event) {
+  event.preventDefault();
+
+  // Establish the frontend-only student session.
+  localStorage.setItem("studentSession", "active");
+
+  navigate("/student/dashboard");
+}
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#F7F3ED] text-[#242522] font-['Inter',sans-serif] flex flex-col">
+    <div className="min-h-screen bg-[#F7F3ED]">
 
-      {/* HEADER */}
-      <header className="h-[70px] min-h-[70px] w-full bg-[#F7F3ED] shadow-[0_3px_12px_rgba(36,37,34,0.08)] z-20">
-        <div className="h-full max-w-[1440px] mx-auto px-[54px] flex items-center justify-between">
+      {/* Website header */}
+      <Navbar variant="login" />
 
-          <a href="/" className="flex items-center gap-[8px] shrink-0">
-            <span className="h-[25px] w-[2px] bg-[#244B3D]" />
-            <span className="text-[14px] font-bold tracking-[0.2px]">
-              STUDENT PROJECTS
-            </span>
-          </a>
+      {/* Main hero section */}
+      <main className="
+        relative
+        min-h-[calc(100vh-90px)]
+        overflow-hidden
+        flex flex-col items-center
+        pt-[95px]
+      ">
 
-          <nav className="hidden md:flex items-center gap-[62px] text-[14px] font-medium">
-            <a href="/projects" className="relative py-2 hover:text-[#244B3D]">
-              Projects
-              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-[#244B3D]" />
-            </a>
-
-            <a href="/about" className="relative py-2 hover:text-[#244B3D]">
-              About
-              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-[#244B3D]" />
-            </a>
-
-            <a href="/contact" className="relative py-2 hover:text-[#244B3D]">
-              Contact
-              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-[#244B3D]" />
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-[34px] text-[13px] font-medium">
-            <a
-              href="/signup"
-              className="px-[19px] py-[7px] rounded-[9px] bg-[#244B3D] text-white shadow-[0_3px_8px_rgba(36,37,34,0.13)] hover:bg-[#19392E] transition"
-            >
-              Sign Up
-            </a>
-
-            <a href="/admin" className="relative py-2 hover:text-[#244B3D]">
-              Admin
-              <span className="absolute bottom-0 left-0 w-full h-[1px] bg-[#244B3D]" />
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* LOGIN PAGE */}
-      <main className="relative flex-1 min-h-0 w-full overflow-hidden">
-
-        {/* DECORATIVE TILE - TOP LEFT */}
-        <div className="absolute top-[35px] left-[14%] w-[104px] h-[104px] rounded-[22px] bg-[#F7F3ED] shadow-[0_8px_20px_rgba(36,37,34,0.10)] rotate-[10deg] flex items-center justify-center">
-          <span className="text-[43px] font-bold text-[#244B3D]">
-            &lt;/&gt;
-          </span>
+        {/* Upper-left coding decoration */}
+        <div className="
+          absolute top-[48px] left-[14.5%]
+          w-[120px] h-[120px]
+          rounded-[22px]
+          bg-[#F7F3ED]
+          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+          rotate-[12deg]
+          flex items-center justify-center
+          text-[#244B3D]
+          text-[37px] font-bold
+        ">
+          &lt;/&gt;
         </div>
 
-        {/* DECORATIVE TILE - TOP RIGHT */}
-        <div className="absolute top-[55px] right-[9%] w-[104px] h-[104px] rounded-[22px] bg-[#F7F3ED] shadow-[0_8px_20px_rgba(36,37,34,0.10)] rotate-[-10deg] flex items-center justify-center">
-          <span className="text-[66px] font-bold text-[#244B3D]">
-            ◇
-          </span>
+        {/* Upper-right geometric decoration */}
+        <div className="
+          absolute top-[78px] right-[9%]
+          w-[112px] h-[112px]
+          rounded-[22px]
+          bg-[#F7F3ED]
+          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+          rotate-[-10deg]
+          flex items-center justify-center
+        ">
+          <div className="
+            w-[54px] h-[54px]
+            border-[10px] border-[#244B3D]
+            rotate-[45deg]
+          " />
         </div>
 
-        {/* DECORATIVE TILE - BOTTOM LEFT */}
-        <div className="absolute bottom-[65px] left-[10%] w-[104px] h-[104px] rounded-[22px] bg-[#F7F3ED] shadow-[0_8px_20px_rgba(36,37,34,0.10)] rotate-[-8deg] flex items-center justify-center">
-          <span className="text-[61px] font-bold text-[#244B3D]">
-            ⌘
-          </span>
+        {/* Bottom-left command decoration */}
+        <div className="
+          absolute bottom-[110px] left-[13%]
+          w-[120px] h-[120px]
+          rounded-[22px]
+          bg-[#F7F3ED]
+          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+          rotate-[-8deg]
+          flex items-center justify-center
+          text-[#244B3D]
+          text-[65px] font-semibold
+        ">
+          ⌘
         </div>
 
-        {/* DECORATIVE TILE - BOTTOM RIGHT */}
-        <div className="absolute bottom-[55px] right-[14%] w-[104px] h-[104px] rounded-[22px] bg-[#F7F3ED] shadow-[0_8px_20px_rgba(36,37,34,0.10)] rotate-[8deg] flex items-center justify-center">
-          <span className="text-[68px] font-bold text-[#244B3D]">
-            *
-          </span>
+        {/* Bottom-right asterisk decoration */}
+        <div className="
+          absolute bottom-[75px] right-[14%]
+          w-[112px] h-[112px]
+          rounded-[22px]
+          bg-[#F7F3ED]
+          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+          rotate-[8deg]
+          flex items-center justify-center
+          text-[#244B3D]
+          text-[65px] font-bold
+        ">
+          *
         </div>
 
-        {/* CENTRAL LOGIN CONTENT */}
-        <section className="relative z-10 flex flex-col items-center w-full pt-[70px]">
+        {/* Central content */}
+        <section className="
+          relative z-[1]
+          flex flex-col items-center
+          text-center
+        ">
 
-          {/* STUDENT LABEL */}
-          <div className="flex items-center justify-center gap-[26px] mb-[22px]">
-            <span className="w-[52px] h-[2px] bg-[#244B3D]/50" />
+          {/* Student label */}
+          <div className="
+            flex items-center
+            gap-[28px]
+            mb-[26px]
+          ">
 
-            <span className="text-[14px] font-bold tracking-[1px]">
+            <span className="
+              w-[68px] h-[2px]
+              bg-[#A3B2A9]
+            " />
+
+            <span className="
+              text-[16px] font-semibold
+              tracking-[1px]
+              text-[#242522]
+            ">
               STUDENT
             </span>
 
-            <span className="w-[52px] h-[2px] bg-[#244B3D]/50" />
+            <span className="
+              w-[68px] h-[2px]
+              bg-[#A3B2A9]
+            " />
+
           </div>
 
-          {/* PROJECT CATALOG TITLE */}
-          <div className="inline-flex items-center justify-center px-[18px] py-[4px] rounded-[18px] bg-[#F7F3ED] shadow-[0_5px_13px_rgba(36,37,34,0.17)]">
-            <h1 className="whitespace-nowrap text-[38px] leading-[1.3] font-bold tracking-[-1px]">
-              Project <span className="text-[#244B3D]">Catalog</span>
-            </h1>
-          </div>
+          {/* Main heading */}
+          <h1 className="
+            bg-[#F7F3ED]
+            rounded-[25px]
+            px-[22px] py-[5px]
+            shadow-[0_5px_14px_rgba(36,37,34,0.16)]
+            text-[50px] font-bold
+            tracking-[-1.5px]
+            leading-tight
+            text-[#242522]
+          ">
+            Project{" "}
+            <span className="text-[#244B3D]">
+              Catalog
+            </span>
+          </h1>
 
-          {/* LOGIN FORM */}
+          {/* Login form */}
           <form
-            onSubmit={handleSubmit}
-            className="mt-[64px] w-[244px] flex flex-col items-center"
+            onSubmit={handleLogin}
+            className="
+              mt-[14px]
+              w-[380px]
+              max-w-[85vw]
+              flex flex-col
+              items-center
+            "
           >
+
+            {/* Email or Username */}
             <input
               type="text"
               placeholder="Email or Username"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setMessage("");
+              }}
               required
-              className="w-full h-[33px] px-[10px] rounded-[9px] border border-[#244B3D]/55 bg-[#F7F3ED] text-[11px] outline-none shadow-[0_3px_8px_rgba(36,37,34,0.13)] focus:shadow-[0_4px_12px_rgba(36,75,61,0.22)] focus:border-[#244B3D]"
+              className="
+                w-full h-[50px]
+                rounded-[11px]
+                border border-[#244B3D]
+                bg-transparent
+                px-[12px]
+                text-[14px]
+                text-[#242522]
+                shadow-[0_4px_8px_rgba(36,37,34,0.16)]
+                outline-none
+                focus:shadow-[0_4px_12px_rgba(36,75,61,0.22)]
+              "
             />
 
+            {/* Password */}
             <input
               type="password"
               placeholder="Password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setMessage("");
+              }}
               required
-              className="mt-[21px] w-full h-[33px] px-[10px] rounded-[9px] border border-[#244B3D]/55 bg-[#F7F3ED] text-[11px] outline-none shadow-[0_3px_8px_rgba(36,37,34,0.13)] focus:shadow-[0_4px_12px_rgba(36,75,61,0.22)] focus:border-[#244B3D]"
+              className="
+                mt-[20px]
+                w-full h-[50px]
+                rounded-[11px]
+                border border-[#244B3D]
+                bg-transparent
+                px-[12px]
+                text-[14px]
+                text-[#242522]
+                shadow-[0_4px_8px_rgba(36,37,34,0.16)]
+                outline-none
+                focus:shadow-[0_4px_12px_rgba(36,75,61,0.22)]
+              "
             />
 
+            {/* Login button */}
             <button
               type="submit"
-              className="mt-[42px] h-[32px] px-[20px] rounded-[9px] bg-[#244B3D] text-white text-[11px] font-semibold shadow-[0_3px_8px_rgba(36,37,34,0.16)] hover:bg-[#19392E] transition"
+              className="
+                mt-[24px]
+                rounded-[11px]
+                bg-[#244B3D]
+                px-[26px] py-[12px]
+                text-[13px] font-semibold
+                text-white
+                shadow-md
+                transition-all duration-200
+                hover:bg-[#193B30]
+                hover:-translate-y-[2px]
+              "
             >
               Log In
             </button>
 
-            <p className="mt-[13px] text-[12px] whitespace-nowrap">
+            {/* Temporary message */}
+            {message && (
+              <p
+                role="status"
+                className="mt-3 text-[12px] text-[#244B3D]"
+              >
+                {message}
+              </p>
+            )}
+
+            {/* Sign-up prompt */}
+            <p className="
+              mt-[14px]
+              text-[14px]
+              text-[#242522]
+            ">
               Don't have an Account?{" "}
-              <a
-                href="/signup"
-                className="border-b border-[#244B3D] pb-[2px] hover:text-[#244B3D]"
+
+              <Link
+                to="/signup"
+                className="
+                  text-[#242522]
+                  underline
+                  underline-offset-[7px]
+                  decoration-[#244B3D]
+                "
               >
                 Sign up!
-              </a>
+              </Link>
             </p>
+
           </form>
+
         </section>
+
       </main>
+
     </div>
   );
 }
+
+export default Login;
