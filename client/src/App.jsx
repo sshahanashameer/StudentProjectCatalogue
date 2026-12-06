@@ -20,6 +20,7 @@ import StudentBrowseProjects from "./pages/student/BrowseProjects";
 import MyRequests from "./pages/student/MyRequests";
 import MyProjects from "./pages/student/MyProjects";
 import RequestDetails from "./pages/student/RequestDetails";
+import RequestAccess from "./pages/student/RequestAccess";
 import DownloadHistory from "./pages/student/DownloadHistory";
 import AccessibleProjectDetails from "./pages/student/AccessibleProjectDetails";
 
@@ -135,6 +136,17 @@ function App() {
           }
         />
 
+        {/* REQUEST PROJECT ACCESS */}
+
+        <Route
+          path="/student/request-access/:projectId"
+          element={
+            <StudentRoute>
+              <RequestAccess />
+            </StudentRoute>
+          }
+        />
+
         {/* MY REQUESTS */}
 
         <Route
@@ -190,7 +202,7 @@ function App() {
           }
         />
 
-        {/* NOTIFICATIONS — EXISTING PLACEHOLDER */}
+        {/* NOTIFICATIONS */}
 
         <Route
           path="/student/notifications"

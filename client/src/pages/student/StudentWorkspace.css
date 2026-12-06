@@ -897,3 +897,19 @@
   }
 
 }
+
+
+/* =========================================
+   REQUEST SUBMISSION FEEDBACK
+========================================= */
+
+.request-submission-success {
+  display: inline-block;
+  margin-top: 14px !important;
+  padding: 10px 14px;
+  border-left: 3px solid #244B3D;
+  background: #E9EDE8;
+  color: #315D49 !important;
+  font-size: 12px !important;
+}
+

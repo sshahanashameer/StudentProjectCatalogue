@@ -1,6 +1,4 @@
 
-import { useState } from "react";
-
 import {
   Link,
   useLocation,
@@ -21,10 +19,7 @@ function ProjectDetails() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const [requestSubmitted, setRequestSubmitted] = useState(false);
-
-  // Determine where the user opened the details page.
-  // Direct visits default to the public experience.
+  // Preserve the public/student browsing distinction.
   const source =
     location.state?.source === "student"
       ? "student"
@@ -32,12 +27,10 @@ function ProjectDetails() {
 
   const isStudentView = source === "student";
 
-  // Retrieve the selected project from shared project data.
   const project = projects.find(
     (item) => item.id === projectId
   );
 
-  // Invalid project ID handling.
   if (!project) {
     return (
       <div className="project-details-page">
@@ -86,7 +79,6 @@ function ProjectDetails() {
   return (
     <div className="project-details-page">
 
-      {/* Display the correct navbar. */}
       {isStudentView ? (
         <StudentNavbar active="browse" />
       ) : (
@@ -98,7 +90,6 @@ function ProjectDetails() {
 
       <main className="project-details-main">
 
-        {/* PAGE HEADING AND BREADCRUMB */}
         <header className="project-details-heading">
 
           <h1>Project Details</h1>
@@ -123,12 +114,10 @@ function ProjectDetails() {
 
         </header>
 
-
-        {/* MAIN TWO-COLUMN LAYOUT */}
         <div className="project-details-grid">
 
-
           {/* PROJECT SUMMARY */}
+
           <section className="project-summary-card">
 
             <div className="project-summary-preview">
@@ -155,8 +144,8 @@ function ProjectDetails() {
 
           </section>
 
-
           {/* PROJECT ACCESS */}
+
           <section className="project-detail-card project-access-card">
 
             <h2>Project Access</h2>
@@ -171,23 +160,15 @@ function ProjectDetails() {
                 <button
                   type="button"
                   className="project-primary-button"
-                  onClick={() => setRequestSubmitted(true)}
-                  disabled={requestSubmitted}
+                  onClick={() =>
+                    navigate(`/student/request-access/${project.id}`)
+                  }
                 >
-                  {requestSubmitted
-                    ? "Request Submitted"
-                    : "Request Access"}
+                  Request Access
                 </button>
 
-                <span
-                  className={`project-access-note ${
-                    requestSubmitted ? "success" : ""
-                  }`}
-                  role="status"
-                >
-                  {requestSubmitted
-                    ? "Access request submitted successfully."
-                    : "Administrator approval required."}
+                <span className="project-access-note">
+                  Administrator approval required.
                 </span>
 
               </>
@@ -217,14 +198,12 @@ function ProjectDetails() {
 
           </section>
 
-
           {/* ABOUT THIS PROJECT */}
+
           <section className="project-detail-card project-about-card">
 
             <h2>About This Project</h2>
 
-
-            {/* PROJECT DESCRIPTION */}
             <div className="project-about-section">
 
               <h3>Project Description</h3>
@@ -235,8 +214,6 @@ function ProjectDetails() {
 
             </div>
 
-
-            {/* PROJECT OBJECTIVES */}
             <div className="project-about-section">
 
               <h3>Objectives</h3>
@@ -261,8 +238,6 @@ function ProjectDetails() {
 
             </div>
 
-
-            {/* KEY FEATURES */}
             <div className="project-about-section">
 
               <h3>Key Features</h3>
@@ -270,13 +245,11 @@ function ProjectDetails() {
               {keyFeatures.length > 0 ? (
 
                 <ul className="project-feature-list">
-
                   {keyFeatures.map((feature) => (
                     <li key={feature}>
                       {feature}
                     </li>
                   ))}
-
                 </ul>
 
               ) : (
@@ -291,8 +264,8 @@ function ProjectDetails() {
 
           </section>
 
-
           {/* PROJECT INFORMATION */}
+
           <section className="project-detail-card project-information-card">
 
             <h2>Project Information</h2>
@@ -328,8 +301,8 @@ function ProjectDetails() {
 
           </section>
 
-
           {/* TECH STACK */}
+
           <section className="project-detail-card project-tech-card">
 
             <h2>Tech Stack</h2>
@@ -337,14 +310,12 @@ function ProjectDetails() {
             <div className="project-tech-tags">
 
               {technologies.map((technology) => (
-
                 <span
                   className="project-tech-tag"
                   key={technology}
                 >
                   {technology}
                 </span>
-
               ))}
 
             </div>
@@ -353,8 +324,6 @@ function ProjectDetails() {
 
         </div>
 
-
-        {/* BACK TO BROWSE PROJECTS */}
         <button
           type="button"
           className="project-back-button"

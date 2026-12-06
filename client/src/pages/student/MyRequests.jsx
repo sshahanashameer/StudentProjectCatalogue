@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
 import {
@@ -10,13 +10,68 @@ import {
 
 import "./StudentWorkspace.css";
 
+const STORAGE_KEY = "studentSubmittedRequests";
+
+function getSubmittedRequests() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]"
+    );
+  } catch {
+    return [];
+  }
+}
+
 function MyRequests() {
+  const location = useLocation();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const [dateFilter, setDateFilter] = useState("All Dates");
 
+  // Read frontend-submitted requests.
+  const [submittedRequests] = useState(getSubmittedRequests);
+
+  // Preserve existing mock requests and add submitted ones.
+  const allRequests = useMemo(() => {
+    return [
+      ...submittedRequests,
+      ...studentRequests,
+    ];
+  }, [submittedRequests]);
+
+  // Update displayed statistics without changing the original mock data.
+  const updatedStatistics = useMemo(() => {
+    return requestStatistics.map((statistic) => {
+      const additionalCount = submittedRequests.filter(
+        (request) => request.status ===
+          (statistic.label === "Total Requests"
+            ? request.status
+            : statistic.label)
+      ).length;
+
+      if (statistic.label === "Total Requests") {
+        return {
+          ...statistic,
+          value: String(
+            Number(statistic.value) + submittedRequests.length
+          ).padStart(2, "0"),
+        };
+      }
+
+      return {
+        ...statistic,
+        value: String(
+          Number(statistic.value) + additionalCount
+        ).padStart(2, "0"),
+      };
+    });
+  }, [submittedRequests]);
+
+  // Search and filter requests.
   const filteredRequests = useMemo(() => {
-    return studentRequests.filter((request) => {
+    return allRequests.filter((request) => {
+
       const matchesSearch = request.projectName
         .toLowerCase()
         .includes(searchTerm.trim().toLowerCase());
@@ -28,27 +83,46 @@ function MyRequests() {
       const matchesDate =
         dateFilter === "All Dates" ||
         (dateFilter === "November 2026" &&
-          request.requestDate.includes("Nov 2026"));
+          request.requestDate.includes("Nov 2026")) ||
+        (dateFilter === "December 2026" &&
+          request.requestDate.includes("Dec 2026"));
 
-      return matchesSearch && matchesStatus && matchesDate;
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesDate
+      );
     });
-  }, [searchTerm, statusFilter, dateFilter]);
+  }, [allRequests, searchTerm, statusFilter, dateFilter]);
 
   return (
     <div className="student-workspace-page">
+
       <StudentNavbar active="requests" />
 
       <main className="student-workspace-main">
 
         <header className="workspace-heading">
+
           <h1>My Requests</h1>
+
           <p>
             Track the status of your project access requests.
           </p>
+
+          {location.state?.requestSubmitted && (
+            <p className="request-submission-success" role="status">
+              Your project access request has been submitted successfully.
+            </p>
+          )}
+
         </header>
 
+        {/* REQUEST STATISTICS */}
+
         <section className="request-statistics">
-          {requestStatistics.map((statistic) => (
+
+          {updatedStatistics.map((statistic) => (
             <article
               className="request-statistic-card"
               key={statistic.label}
@@ -57,7 +131,10 @@ function MyRequests() {
               <strong>{statistic.value}</strong>
             </article>
           ))}
+
         </section>
+
+        {/* REQUEST TABLE */}
 
         <section className="workspace-table-panel">
 
@@ -80,10 +157,10 @@ function MyRequests() {
               }
               aria-label="Filter by request status"
             >
-              <option>All Statuses</option>
-              <option>Pending</option>
-              <option>Approved</option>
-              <option>Rejected</option>
+              <option value="All Statuses">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
             </select>
 
             <select
@@ -93,13 +170,15 @@ function MyRequests() {
               }
               aria-label="Filter by request date"
             >
-              <option>All Dates</option>
-              <option>November 2026</option>
+              <option value="All Dates">All Dates</option>
+              <option value="November 2026">November 2026</option>
+              <option value="December 2026">December 2026</option>
             </select>
 
           </div>
 
           <div className="workspace-table-scroll">
+
             <table className="workspace-table requests-table">
 
               <thead>
@@ -114,12 +193,16 @@ function MyRequests() {
               </thead>
 
               <tbody>
+
                 {filteredRequests.map((request) => (
                   <tr key={request.id}>
 
                     <td>{request.projectName}</td>
+
                     <td>{request.category}</td>
+
                     <td>{request.requestDate}</td>
+
                     <td>{request.lastUpdated}</td>
 
                     <td>
@@ -132,19 +215,23 @@ function MyRequests() {
 
                     <td>
                       {request.status === "Approved" ? (
+
                         <Link
                           to={`/student/projects/${request.projectId}`}
                           className="workspace-text-link"
                         >
                           Open Project
                         </Link>
+
                       ) : (
+
                         <Link
                           to={`/student/requests/${request.id}`}
                           className="workspace-text-link"
                         >
                           View Details
                         </Link>
+
                       )}
                     </td>
 
@@ -158,14 +245,17 @@ function MyRequests() {
                     </td>
                   </tr>
                 )}
+
               </tbody>
 
             </table>
+
           </div>
 
         </section>
 
       </main>
+
     </div>
   );
 }
