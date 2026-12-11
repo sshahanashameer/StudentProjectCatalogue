@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import "./Navbar.css";
 
@@ -14,8 +13,6 @@ function Navbar({ variant = "default", activePage = "" }) {
         relative z-10
       "
     >
-
-      {/* Website Branding */}
       <Link
         to="/"
         className="
@@ -31,7 +28,6 @@ function Navbar({ variant = "default", activePage = "" }) {
         STUDENT PROJECTS
       </Link>
 
-      {/* Main Navigation */}
       <nav
         className="
           absolute
@@ -56,16 +52,31 @@ function Navbar({ variant = "default", activePage = "" }) {
           Projects
         </Link>
 
-        <Link to="/about" className="nav-link">
+        <Link
+          to="/about"
+          className={`nav-link ${
+            activePage === "about" ? "active" : ""
+          }`}
+          aria-current={
+            activePage === "about" ? "page" : undefined
+          }
+        >
           About
         </Link>
 
-        <Link to="/contact" className="nav-link">
+        <Link
+          to="/contact"
+          className={`nav-link ${
+            activePage === "contact" ? "active" : ""
+          }`}
+          aria-current={
+            activePage === "contact" ? "page" : undefined
+          }
+        >
           Contact
         </Link>
       </nav>
 
-      {/* Account Actions */}
       <div
         className="
           flex items-center
@@ -73,7 +84,6 @@ function Navbar({ variant = "default", activePage = "" }) {
           text-[13px] font-medium
         "
       >
-
         {variant !== "login" && (
           <Link
             to="/login"
@@ -110,7 +120,6 @@ function Navbar({ variant = "default", activePage = "" }) {
           </Link>
         )}
 
-        {/* Admin is hidden on public catalogue */}
         {variant !== "admin" && variant !== "public" && (
           <Link
             to="/admin"
@@ -130,7 +139,6 @@ function Navbar({ variant = "default", activePage = "" }) {
             Admin
           </Link>
         )}
-
       </div>
     </header>
   );

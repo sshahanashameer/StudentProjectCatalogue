@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
 
 function AdminLogin() {
@@ -8,131 +8,151 @@ function AdminLogin() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
+  const navigate = useNavigate();
+
   function handleLogin(event) {
     event.preventDefault();
-    setMessage("Authentication service is not connected yet.");
+
+    // Temporary development-only login.
+    // Real authentication will be implemented with the backend.
+    if (!import.meta.env.DEV) {
+      setMessage("Authentication service is not connected yet.");
+      return;
+    }
+
+    if (!emailOrCode.trim() || !password.trim()) {
+      setMessage("Please enter your login credentials.");
+      return;
+    }
+
+    localStorage.setItem("adminSession", "active");
+    localStorage.setItem("adminLoginCode", emailOrCode.trim());
+
+    navigate("/admin/dashboard");
   }
 
   return (
     <div className="min-h-screen bg-[#F7F3ED]">
 
-      {/* Website header - same layout, without Admin link */}
+      {/* Website header */}
       <Navbar variant="admin" />
 
-      {/* Main hero section - same dimensions as Student Login */}
-      <main className="
-        relative
-        min-h-[calc(100vh-90px)]
-        overflow-hidden
-        flex flex-col items-center
-        pt-[95px]
-      ">
+      {/* Main login section */}
+      <main
+        className="
+          relative
+          min-h-[calc(100vh-90px)]
+          overflow-hidden
+          flex flex-col items-center
+          pt-[95px]
+        "
+      >
 
         {/* Upper-left coding decoration */}
-        <div className="
-          absolute top-[48px] left-[14.5%]
-          w-[120px] h-[120px]
-          rounded-[22px]
-          bg-[#F7F3ED]
-          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
-          rotate-[12deg]
-          flex items-center justify-center
-          text-[#244B3D]
-          text-[37px] font-bold
-        ">
+        <div
+          className="
+            absolute top-[48px] left-[14.5%]
+            w-[120px] h-[120px]
+            rounded-[22px]
+            bg-[#F7F3ED]
+            shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+            rotate-[12deg]
+            flex items-center justify-center
+            text-[#244B3D]
+            text-[37px] font-bold
+          "
+        >
           &lt;/&gt;
         </div>
 
         {/* Upper-right geometric decoration */}
-        <div className="
-          absolute top-[78px] right-[9%]
-          w-[112px] h-[112px]
-          rounded-[22px]
-          bg-[#F7F3ED]
-          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
-          rotate-[-10deg]
-          flex items-center justify-center
-        ">
-          <div className="
-            w-[54px] h-[54px]
-            border-[10px] border-[#244B3D]
-            rotate-[45deg]
-          " />
+        <div
+          className="
+            absolute top-[78px] right-[9%]
+            w-[112px] h-[112px]
+            rounded-[22px]
+            bg-[#F7F3ED]
+            shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+            rotate-[-10deg]
+            flex items-center justify-center
+          "
+        >
+          <div
+            className="
+              w-[54px] h-[54px]
+              border-[10px] border-[#244B3D]
+              rotate-[45deg]
+            "
+          />
         </div>
 
         {/* Bottom-left command decoration */}
-        <div className="
-          absolute bottom-[110px] left-[13%]
-          w-[120px] h-[120px]
-          rounded-[22px]
-          bg-[#F7F3ED]
-          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
-          rotate-[-8deg]
-          flex items-center justify-center
-          text-[#244B3D]
-          text-[65px] font-semibold
-        ">
+        <div
+          className="
+            absolute bottom-[110px] left-[13%]
+            w-[120px] h-[120px]
+            rounded-[22px]
+            bg-[#F7F3ED]
+            shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+            rotate-[-8deg]
+            flex items-center justify-center
+            text-[#244B3D]
+            text-[65px] font-semibold
+          "
+        >
           ⌘
         </div>
 
         {/* Bottom-right asterisk decoration */}
-        <div className="
-          absolute bottom-[75px] right-[14%]
-          w-[112px] h-[112px]
-          rounded-[22px]
-          bg-[#F7F3ED]
-          shadow-[0_8px_22px_rgba(36,37,34,0.12)]
-          rotate-[8deg]
-          flex items-center justify-center
-          text-[#244B3D]
-          text-[65px] font-bold
-        ">
+        <div
+          className="
+            absolute bottom-[75px] right-[14%]
+            w-[112px] h-[112px]
+            rounded-[22px]
+            bg-[#F7F3ED]
+            shadow-[0_8px_22px_rgba(36,37,34,0.12)]
+            rotate-[8deg]
+            flex items-center justify-center
+            text-[#244B3D]
+            text-[65px] font-bold
+          "
+        >
           *
         </div>
 
         {/* Central content */}
-        <section className="
-          relative z-[1]
-          flex flex-col items-center
-          text-center
-        ">
+        <section
+          className="
+            relative z-[1]
+            flex flex-col items-center
+            text-center
+          "
+        >
 
-          {/* Admin label and horizontal lines */}
-          <div className="
-            flex items-center
-            gap-[28px]
-            mb-[26px]
-          ">
-            <span className="
-              w-[68px] h-[2px]
-              bg-[#A3B2A9]
-            " />
+          {/* Admin label */}
+          <div className="flex items-center gap-[28px] mb-[26px]">
+            <span className="w-[68px] h-[2px] bg-[#A3B2A9]" />
 
-            <span className="
-              text-[16px] font-semibold
-              tracking-[1px]
-              text-[#242522]
-            ">
+            <span className="text-[16px] font-semibold tracking-[1px] text-[#242522]">
               ADMIN
             </span>
 
-            <span className="
-              w-[68px] h-[2px]
-              bg-[#A3B2A9]
-            " />
+            <span className="w-[68px] h-[2px] bg-[#A3B2A9]" />
           </div>
 
           {/* Main heading */}
-          <h1 className="
-            bg-[#F7F3ED]
-            rounded-[25px]
-            px-[22px] py-[5px]
-            shadow-[0_5px_14px_rgba(36,37,34,0.16)]
-            text-[50px] font-bold
-            tracking-[-1.5px]
-            leading-tight
-            text-[#242522]
-          ">
+          <h1
+            className="
+              bg-[#F7F3ED]
+              rounded-[25px]
+              px-[22px] py-[5px]
+              shadow-[0_5px_14px_rgba(36,37,34,0.16)]
+              text-[50px] font-bold
+              tracking-[-1.5px]
+              leading-tight
+              text-[#242522]
+            "
+          >
             Project{" "}
             <span className="text-[#244B3D]">
               Catalog
@@ -151,7 +171,7 @@ function AdminLogin() {
             "
           >
 
-            {/* Email or six-digit Admin Code */}
+            {/* Email or Admin Code */}
             <input
               type="text"
               placeholder="Email/Code"
@@ -219,13 +239,19 @@ function AdminLogin() {
               Log In
             </button>
 
-            {/* Temporary authentication message */}
+            {/* Authentication message */}
             {message && (
               <p
                 role="status"
                 className="mt-3 text-[12px] text-[#244B3D]"
               >
                 {message}
+              </p>
+            )}
+
+            {import.meta.env.DEV && (
+              <p className="mt-3 text-[11px] text-[#85877F]">
+                Development preview: any non-empty credentials will work.
               </p>
             )}
 

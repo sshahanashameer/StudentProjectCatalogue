@@ -10,16 +10,45 @@ import {
 
 import "./StudentWorkspace.css";
 
-const STORAGE_KEY = "studentSubmittedRequests";
+const SUBMITTED_STORAGE_KEY = "studentSubmittedRequests";
+const DRAFT_STORAGE_KEY = "studentRequestDrafts";
 
-function getSubmittedRequests() {
+function readStorage(key) {
   try {
-    return JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
+}
+
+function getRequestDate(request) {
+  return (
+    request.requestDate ||
+    request.lastUpdated ||
+    request.updatedAt ||
+    request.createdAt ||
+    request.savedAt ||
+    "—"
+  );
+}
+
+function matchesDateFilter(request, dateFilter) {
+  if (dateFilter === "All Dates") return true;
+
+  const date = getRequestDate(request);
+
+  if (date === "—") return false;
+
+  if (dateFilter === "November 2026") {
+    return date.includes("Nov 2026");
+  }
+
+  if (dateFilter === "December 2026") {
+    return date.includes("Dec 2026");
+  }
+
+  return true;
 }
 
 function MyRequests() {
@@ -29,27 +58,36 @@ function MyRequests() {
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const [dateFilter, setDateFilter] = useState("All Dates");
 
-  // Read frontend-submitted requests.
-  const [submittedRequests] = useState(getSubmittedRequests);
+  // Read saved requests and drafts from localStorage.
+  const [submittedRequests] = useState(() =>
+    readStorage(SUBMITTED_STORAGE_KEY)
+  );
 
-  // Preserve existing mock requests and add submitted ones.
+  const [drafts] = useState(() =>
+    readStorage(DRAFT_STORAGE_KEY)
+  );
+
+  // Keep existing mock requests and add submitted requests.
   const allRequests = useMemo(() => {
     return [
       ...submittedRequests,
       ...studentRequests,
+      ...drafts.map((draft) => ({
+        ...draft,
+        status: "Draft",
+        requestDate: getRequestDate(draft),
+        lastUpdated:
+          draft.lastUpdated ||
+          draft.updatedAt ||
+          draft.savedAt ||
+          getRequestDate(draft),
+      })),
     ];
-  }, [submittedRequests]);
+  }, [submittedRequests, drafts]);
 
-  // Update displayed statistics without changing the original mock data.
+  // Update existing statistics and include a separate Draft count.
   const updatedStatistics = useMemo(() => {
-    return requestStatistics.map((statistic) => {
-      const additionalCount = submittedRequests.filter(
-        (request) => request.status ===
-          (statistic.label === "Total Requests"
-            ? request.status
-            : statistic.label)
-      ).length;
-
+    const statistics = requestStatistics.map((statistic) => {
       if (statistic.label === "Total Requests") {
         return {
           ...statistic,
@@ -59,6 +97,10 @@ function MyRequests() {
         };
       }
 
+      const additionalCount = submittedRequests.filter(
+        (request) => request.status === statistic.label
+      ).length;
+
       return {
         ...statistic,
         value: String(
@@ -66,13 +108,21 @@ function MyRequests() {
         ).padStart(2, "0"),
       };
     });
-  }, [submittedRequests]);
+
+    statistics.push({
+      label: "Drafts",
+      value: String(drafts.length).padStart(2, "0"),
+    });
+
+    return statistics;
+  }, [submittedRequests, drafts]);
 
   // Search and filter requests.
   const filteredRequests = useMemo(() => {
     return allRequests.filter((request) => {
+      const projectName = request.projectName || "";
 
-      const matchesSearch = request.projectName
+      const matchesSearch = projectName
         .toLowerCase()
         .includes(searchTerm.trim().toLowerCase());
 
@@ -80,48 +130,51 @@ function MyRequests() {
         statusFilter === "All Statuses" ||
         request.status === statusFilter;
 
-      const matchesDate =
-        dateFilter === "All Dates" ||
-        (dateFilter === "November 2026" &&
-          request.requestDate.includes("Nov 2026")) ||
-        (dateFilter === "December 2026" &&
-          request.requestDate.includes("Dec 2026"));
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesDate
+      const matchesDate = matchesDateFilter(
+        request,
+        dateFilter
       );
+
+      return matchesSearch && matchesStatus && matchesDate;
     });
   }, [allRequests, searchTerm, statusFilter, dateFilter]);
 
   return (
     <div className="student-workspace-page">
-
       <StudentNavbar active="requests" />
 
       <main className="student-workspace-main">
-
         <header className="workspace-heading">
-
           <h1>My Requests</h1>
 
           <p>
-            Track the status of your project access requests.
+            Track the status of your project access requests
+            and manage your saved drafts.
           </p>
 
           {location.state?.requestSubmitted && (
-            <p className="request-submission-success" role="status">
-              Your project access request has been submitted successfully.
+            <p
+              className="request-submission-success"
+              role="status"
+            >
+              Your project access request has been submitted
+              successfully.
             </p>
           )}
 
+          {location.state?.draftSaved && (
+            <p
+              className="request-submission-success"
+              role="status"
+            >
+              Your request has been saved as a draft.
+            </p>
+          )}
         </header>
 
         {/* REQUEST STATISTICS */}
 
         <section className="request-statistics">
-
           {updatedStatistics.map((statistic) => (
             <article
               className="request-statistic-card"
@@ -131,15 +184,12 @@ function MyRequests() {
               <strong>{statistic.value}</strong>
             </article>
           ))}
-
         </section>
 
         {/* REQUEST TABLE */}
 
         <section className="workspace-table-panel">
-
           <div className="workspace-filter-row">
-
             <input
               type="search"
               placeholder="Search by project name..."
@@ -158,6 +208,7 @@ function MyRequests() {
               aria-label="Filter by request status"
             >
               <option value="All Statuses">All Statuses</option>
+              <option value="Draft">Draft</option>
               <option value="Pending">Pending</option>
               <option value="Approved">Approved</option>
               <option value="Rejected">Rejected</option>
@@ -171,16 +222,17 @@ function MyRequests() {
               aria-label="Filter by request date"
             >
               <option value="All Dates">All Dates</option>
-              <option value="November 2026">November 2026</option>
-              <option value="December 2026">December 2026</option>
+              <option value="November 2026">
+                November 2026
+              </option>
+              <option value="December 2026">
+                December 2026
+              </option>
             </select>
-
           </div>
 
           <div className="workspace-table-scroll">
-
             <table className="workspace-table requests-table">
-
               <thead>
                 <tr>
                   <th>PROJECT NAME</th>
@@ -193,48 +245,62 @@ function MyRequests() {
               </thead>
 
               <tbody>
-
                 {filteredRequests.map((request) => (
                   <tr key={request.id}>
+                    <td>{request.projectName || "Untitled Project"}</td>
 
-                    <td>{request.projectName}</td>
+                    <td>{request.category || "—"}</td>
 
-                    <td>{request.category}</td>
+                    <td>{getRequestDate(request)}</td>
 
-                    <td>{request.requestDate}</td>
-
-                    <td>{request.lastUpdated}</td>
+                    <td>
+                      {request.lastUpdated ||
+                        request.updatedAt ||
+                        request.savedAt ||
+                        "—"}
+                    </td>
 
                     <td>
                       <span
-                        className={`workspace-status ${request.status.toLowerCase()}`}
+                        className={`workspace-status ${
+                          (request.status || "").toLowerCase()
+                        }`}
                       >
                         {request.status}
                       </span>
                     </td>
 
                     <td>
-                      {request.status === "Approved" ? (
-
+                      {request.status === "Draft" ? (
+                        request.projectId ? (
+                          <Link
+                            to={`/student/request-access/${request.projectId}`}
+                            state={{
+                              draftId: request.id,
+                            }}
+                            className="workspace-text-link"
+                          >
+                            Edit Draft
+                          </Link>
+                        ) : (
+                          <span>Unavailable</span>
+                        )
+                      ) : request.status === "Approved" ? (
                         <Link
                           to={`/student/projects/${request.projectId}`}
                           className="workspace-text-link"
                         >
                           Open Project
                         </Link>
-
                       ) : (
-
                         <Link
                           to={`/student/requests/${request.id}`}
                           className="workspace-text-link"
                         >
                           View Details
                         </Link>
-
                       )}
                     </td>
-
                   </tr>
                 ))}
 
@@ -245,17 +311,11 @@ function MyRequests() {
                     </td>
                   </tr>
                 )}
-
               </tbody>
-
             </table>
-
           </div>
-
         </section>
-
       </main>
-
     </div>
   );
 }

@@ -29,6 +29,24 @@ import ProjectDetails from "./pages/ProjectDetails";
 
 import InformationFooter from "./components/layout/InformationFooter";
 
+
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminRoute from "./components/admin/AdminRoute";
+import ReviewAccessRequests from "./pages/admin/ReviewAccessRequests";
+import AdminRequestDetails from "./pages/admin/RequestDetails";
+import ManageProjects from "./pages/admin/ManageProjects";
+import AddProject from "./pages/admin/AddProject";
+import EditProject from "./pages/admin/EditProject";
+import ManageStudents from "./pages/admin/ManageStudents";
+import StudentDetails from "./pages/admin/StudentDetails";
+import AdminNotifications from "./pages/admin/AdminNotifications";
+import AdminSettings from "./pages/admin/AdminSettings";
+import AdminProjectDetails from "./pages/admin/ProjectDetails";
+
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+
+
 // Reset scroll position whenever the route changes.
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -103,7 +121,95 @@ function App() {
           path="/admin"
           element={<AdminLogin />}
         />
+        <Route
+  path="/admin/dashboard"
+  element={
+    <AdminRoute>
+      <AdminDashboard />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/requests"
+  element={
+    <AdminRoute>
+      <ReviewAccessRequests />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/projects"
+  element={
+    <AdminRoute>
+      <ManageProjects />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/projects/add"
+  element={
+    <AdminRoute>
+      <AddProject />
+    </AdminRoute>
+  }
+/>
 
+<Route
+  path="/admin/projects/edit/:projectId"
+  element={
+    <AdminRoute>
+      <EditProject />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/students"
+  element={
+    <AdminRoute>
+      <ManageStudents />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/students/:studentId"
+  element={
+    <AdminRoute>
+      <StudentDetails />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/notifications"
+  element={
+    <AdminRoute>
+      <AdminNotifications />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/settings"
+  element={
+    <AdminRoute>
+      <AdminSettings />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/projects/:projectId"
+  element={
+    <AdminRoute>
+      <AdminProjectDetails />
+    </AdminRoute>
+  }
+/>
+<Route
+  path="/admin/requests/:requestId"
+  element={
+    <AdminRoute>
+      <AdminRequestDetails />
+    </AdminRoute>
+  }
+/>
         <Route
           path="/projects"
           element={<PublicBrowseProjects />}
@@ -215,20 +321,15 @@ function App() {
 
         {/* INFORMATION ROUTES */}
 
-        <Route
-          path="/about"
-          element={
-            <PlaceholderPage pageName="About" />
-          }
-        />
+<Route
+  path="/about"
+  element={<About />}
+/>
 
-        <Route
-          path="/contact"
-          element={
-            <PlaceholderPage pageName="Contact" />
-          }
-        />
-
+<Route
+  path="/contact"
+  element={<Contact />}
+/>
         {/* UNKNOWN ROUTES */}
 
         <Route

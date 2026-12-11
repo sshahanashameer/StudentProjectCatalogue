@@ -1,0 +1,180 @@
+.about-page {
+  min-height: 100vh;
+  background: #F7F3ED;
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+}
+
+.about-main {
+  width: min(1140px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 94px 0 65px;
+}
+
+/* HERO */
+
+.about-hero {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.about-hero h1 {
+  margin: 0;
+  color: #242522;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.about-hero p {
+  margin: 17px 0 0;
+  color: #858780;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* PURPOSE CARD */
+
+.about-purpose {
+  background: #FFFFFF;
+  border: 1px solid #E5E3DD;
+  border-radius: 17px;
+  padding: 32px 40px;
+  min-height: 180px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.about-purpose h2 {
+  color: #244B3D;
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0 0 17px;
+}
+
+.about-purpose p {
+  color: #242522;
+  font-size: 15px;
+  line-height: 2;
+  margin: 0;
+}
+
+/* THREE FEATURE CARDS */
+
+.about-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 29px;
+  margin-top: 45px;
+}
+
+.about-feature-card {
+  min-height: 191px;
+  box-sizing: border-box;
+  padding: 27px 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5E3DD;
+  border-radius: 15px;
+}
+
+.about-feature-card h2 {
+  color: #244B3D;
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 25px;
+}
+
+.about-feature-card p {
+  color: #858780;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* EXPLORE BUTTON */
+
+.about-explore {
+  display: flex;
+  justify-content: center;
+  margin-top: 39px;
+}
+
+.about-explore a {
+  min-width: 240px;
+  height: 43px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #244B3D;
+  border: 1px solid #244B3D;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.about-explore a:hover {
+  background: #19392E;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .about-main {
+    padding-top: 65px;
+  }
+
+  .about-hero h1 {
+    font-size: 31px;
+  }
+
+  .about-purpose {
+    padding: 27px;
+  }
+
+  .about-desktop-break {
+    display: none;
+  }
+
+  .about-features {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    margin-top: 28px;
+  }
+
+  .about-feature-card {
+    min-height: 145px;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-main {
+    width: calc(100% - 36px);
+    padding-top: 48px;
+  }
+
+  .about-hero {
+    margin-bottom: 38px;
+  }
+
+  .about-hero h1 {
+    font-size: 27px;
+  }
+
+  .about-hero p {
+    font-size: 13px;
+  }
+
+  .about-purpose {
+    padding: 23px;
+  }
+
+  .about-purpose p {
+    font-size: 13px;
+  }
+}
