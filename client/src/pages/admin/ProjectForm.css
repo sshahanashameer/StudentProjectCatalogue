@@ -1,0 +1,342 @@
+/* PAGE */
+
+.admin-project-form-page {
+  min-height: 100vh;
+  background: #f7f3ed;
+  color: #242522;
+  font-family: Inter, sans-serif;
+}
+
+.admin-project-form-layout {
+  width: min(1440px, calc(100% - 80px));
+  margin: 32px auto 60px;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+/* LEFT GREEN SIDEBAR */
+
+.admin-project-form-sidebar {
+  background: #244b3d;
+  color: #fff;
+  border-radius: 16px;
+  padding: 30px 28px;
+  min-height: 600px;
+}
+
+.admin-project-form-sidebar h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 28px;
+}
+
+.admin-project-form-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.admin-project-form-sidebar nav a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 17px 0;
+  transition: color 0.2s ease;
+}
+
+.admin-project-form-sidebar nav a:hover {
+  color: #c9dfd3;
+}
+
+/* MAIN CONTENT */
+
+.admin-project-form-content {
+  min-width: 0;
+}
+
+.admin-project-form-heading {
+  margin-bottom: 22px;
+}
+
+.admin-project-form-heading h1 {
+  color: #244b3d;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* FORM CONTAINER */
+
+.admin-project-form {
+  background: #fff;
+  border: 1px solid #e5e3dd;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+/* FORM SECTIONS */
+
+.admin-project-form-section {
+  padding: 26px 30px 30px;
+  border-bottom: 1px solid #eeece7;
+  scroll-margin-top: 110px;
+}
+
+.admin-project-form-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 24px;
+  color: #244b3d;
+}
+
+.admin-project-form-section-heading h2 {
+  color: #242522;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* GRID */
+
+.admin-project-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px 28px;
+}
+
+.admin-project-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #777872;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.admin-project-field.full {
+  grid-column: 1 / -1;
+}
+
+/* INPUTS */
+
+.admin-project-field input,
+.admin-project-field select,
+.admin-project-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c9cbc4;
+  border-radius: 9px;
+  background: #f7f5f0;
+  color: #242522;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin-project-field input,
+.admin-project-field select {
+  height: 45px;
+}
+
+.admin-project-field textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.admin-project-field input[type="file"] {
+  height: auto;
+  min-height: 45px;
+  padding: 10px;
+}
+
+.admin-project-field input:focus,
+.admin-project-field select:focus,
+.admin-project-field textarea:focus {
+  border-color: #244b3d;
+  box-shadow: 0 0 0 3px rgba(36, 75, 61, 0.09);
+}
+
+.admin-project-field input::placeholder,
+.admin-project-field textarea::placeholder {
+  color: #92928c;
+}
+
+.admin-project-field small {
+  color: #777872;
+  font-size: 11px;
+}
+
+/* PUBLICATION SETTINGS */
+
+.admin-project-publication {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid #eeece7;
+}
+
+.admin-project-publication h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 17px;
+}
+
+.admin-project-publish-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.admin-project-publish-option input {
+  accent-color: #244b3d;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.admin-project-publish-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-project-publish-option strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-project-publish-option small {
+  color: #777872;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ERROR */
+
+.admin-project-form-error {
+  margin: 20px 30px 0;
+  padding: 12px 15px;
+  border-radius: 7px;
+  background: #fff0ed;
+  color: #a33a2b;
+  font-size: 13px;
+}
+
+/* ACTIONS */
+
+.admin-project-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 30px;
+}
+
+.admin-project-form-actions a,
+.admin-project-form-actions button {
+  min-height: 43px;
+  padding: 0 25px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-project-form-actions a {
+  background: #f7f3ed;
+  color: #244b3d;
+  border: 1px solid #244b3d;
+}
+
+.admin-project-form-actions a:hover {
+  background: #eeece5;
+}
+
+.admin-project-form-actions button {
+  border: 1px solid #244b3d;
+  background: #244b3d;
+  color: #fff;
+}
+
+.admin-project-form-actions button:hover {
+  background: #19392e;
+}
+
+.admin-project-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .admin-project-form-layout {
+    width: calc(100% - 36px);
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .admin-project-form-sidebar {
+    padding: 24px 19px;
+  }
+
+  .admin-project-form-section {
+    padding: 23px 20px;
+  }
+}
+
+@media (max-width: 650px) {
+  .admin-project-form-layout {
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - 28px);
+    margin-top: 20px;
+  }
+
+  .admin-project-form-sidebar {
+    min-height: auto;
+    padding: 20px;
+  }
+
+  .admin-project-form-sidebar nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px 18px;
+  }
+
+  .admin-project-form-sidebar nav a {
+    padding: 8px 0;
+  }
+
+  .admin-project-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-project-field.full {
+    grid-column: auto;
+  }
+
+  .admin-project-form-heading h1 {
+    font-size: 27px;
+  }
+
+  .admin-project-form-actions {
+    padding: 18px 20px;
+    flex-wrap: wrap;
+  }
+}

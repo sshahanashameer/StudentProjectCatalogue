@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+/* Global design tokens */
+
+:root {
+  font-family: 'Inter', sans-serif;
+
+  --background: #F7F3ED;
+  --text: #242522;
+  --primary: #244B3D;
+
+  --shadow-default:
+    0 4px 12px rgba(36, 37, 34, 0.10);
+
+  --shadow-header:
+    0 3px 12px rgba(36, 37, 34, 0.08);
+
+  --shadow-raised:
+    0 8px 18px rgba(36, 37, 34, 0.12);
+}
+
+/* Consistent box sizing */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Remove browser default spacing */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+/* Application-wide appearance */
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* Admin filter dropdown spacing */
+.admin-filter-select {
+  min-width: 150px;
+  min-height: 42px;
+  padding: 0 42px 0 14px;
+  border: 1px solid #C9CEC7;
+  border-radius: 8px;
+  background-color: #F7F3ED;
+  color: #242522;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23244B3D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 14px;
+}
+
+.admin-filter-select:focus {
+  outline: 2px solid rgba(36, 75, 61, 0.16);
+  outline-offset: 1px;
+}

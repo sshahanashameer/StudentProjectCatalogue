@@ -1,0 +1,373 @@
+/* =========================================
+   REQUEST PROJECT ACCESS
+========================================= */
+
+.request-access-main {
+  padding-bottom: 60px;
+}
+
+.request-access-card {
+  width: 100%;
+  max-width: 800px;
+  margin: 26px auto 0;
+  padding: 30px 37px 40px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 24px rgba(36, 37, 34, 0.055);
+}
+
+/* Project heading */
+
+.request-access-project {
+  margin-bottom: 17px;
+}
+
+.request-access-project h2 {
+  margin: 0 0 9px;
+  color: #242522;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Form */
+
+.request-access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.request-access-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-access-field label {
+  color: #242522;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.request-access-field textarea {
+  width: 100%;
+  min-height: 106px;
+  padding: 15px 17px;
+  border: 1px solid rgba(36, 75, 61, 0.35);
+  border-radius: 9px;
+  outline: none;
+  background: #F7F3ED;
+  color: #242522;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.request-access-field textarea::placeholder {
+  color: #858780;
+}
+
+.request-access-field textarea:focus {
+  border-color: #244B3D;
+  box-shadow: 0 0 0 2px rgba(36, 75, 61, 0.09);
+}
+
+/* Administrator note */
+
+.request-access-note {
+  margin: 7px 0 12px;
+  color: #858780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.request-access-error {
+  margin: -10px 0 0;
+  color: #A14D45;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.request-access-success {
+  margin: -10px 0 0;
+  color: #244B3D;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.request-access-status {
+  margin: -10px 0 0;
+  color: #858780;
+  font-size: 12px;
+}
+
+/* Actions */
+
+.request-access-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.request-access-actions .workspace-primary-button {
+  min-width: 170px;
+  min-height: 43px;
+}
+
+.request-access-actions .workspace-outline-button {
+  min-width: 110px;
+  min-height: 43px;
+}
+
+.request-access-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.request-access-draft-button {
+  border-color: rgba(36, 75, 61, 0.45);
+  color: #244B3D;
+}
+
+/* =========================================
+   EVIDENCE ATTACHMENT
+========================================= */
+
+.request-access-optional {
+  margin-left: 7px;
+  color: #858780;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.request-evidence-description {
+  margin-top: -3px;
+  color: #858780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.request-evidence-hidden-input {
+  display: none;
+}
+
+.request-evidence-upload {
+  width: 100%;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px;
+  border: 1.5px dashed rgba(36, 75, 61, 0.4);
+  border-radius: 10px;
+  background: #F7F3ED;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.request-evidence-upload:hover {
+  border-color: #244B3D;
+  background: #F1F1E9;
+}
+
+.request-evidence-upload:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.request-evidence-upload-icon {
+  width: 43px;
+  height: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #E7ECE6;
+  color: #244B3D;
+}
+
+.request-evidence-upload-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.request-evidence-upload-text strong {
+  color: #244B3D;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.request-evidence-upload-text small {
+  color: #858780;
+  font-size: 11px;
+}
+
+/* Selected file */
+
+.request-evidence-selected {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 17px;
+  border: 1px solid rgba(36, 75, 61, 0.25);
+  border-radius: 10px;
+  background: #F7F3ED;
+}
+
+.request-evidence-file-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  color: #244B3D;
+}
+
+.request-evidence-file-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.request-evidence-file-info strong {
+  color: #242522;
+  font-size: 12px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.request-evidence-file-info small {
+  color: #858780;
+  font-size: 11px;
+}
+
+.request-evidence-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.request-evidence-replace {
+  border: none;
+  background: transparent;
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.request-evidence-replace:hover {
+  text-decoration: underline;
+}
+
+.request-evidence-replace:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.request-evidence-remove {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 8px;
+  background: #EEEAE3;
+  color: #A14D45;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.request-evidence-remove:hover {
+  background: #F2DEDA;
+}
+
+.request-evidence-remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Preview */
+
+.request-evidence-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.request-evidence-preview img {
+  width: 100%;
+  max-width: 260px;
+  max-height: 190px;
+  object-fit: contain;
+  object-position: left center;
+  border: 1px solid #E5E2DA;
+  border-radius: 9px;
+  background: #FFFFFF;
+}
+
+.request-evidence-preview span,
+.request-evidence-pdf-note {
+  color: #858780;
+  font-size: 11px;
+}
+
+.request-evidence-pdf-note {
+  margin-top: 2px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .request-access-card {
+    margin-top: 23px;
+    padding: 25px 20px 30px;
+  }
+
+  .request-access-project h2 {
+    font-size: 20px;
+  }
+
+  .request-access-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 520px) {
+  .request-access-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .request-access-actions button {
+    width: 100%;
+  }
+
+  .request-evidence-selected {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .request-evidence-selected {
+    flex-direction: column;
+  }
+
+  .request-evidence-file-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,227 @@
+.admin-navbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 90px;
+  padding: 0 6.1%;
+  border-bottom: 1px solid rgba(36, 37, 34, 0.08);
+  background: #F7F3ED;
+  color: #242522;
+  font-family: Inter, sans-serif;
+}
+
+.admin-navbar-brand {
+  padding-left: 15px;
+  border-left: 2px solid #A3B2A9;
+  color: #242522;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-navbar-links {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 3.2vw, 48px);
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.admin-navbar-link {
+  position: relative;
+  padding: 10px 0;
+  color: #242522;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin-navbar-link:hover,
+.admin-navbar-link.active {
+  color: #244B3D;
+}
+
+.admin-navbar-link.active {
+  font-weight: 600;
+}
+
+.admin-navbar-link.active::after {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 2px;
+  background: #244B3D;
+  content: "";
+}
+
+/* Account area */
+
+.admin-navbar-account {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: auto;
+}
+
+.admin-account-indicator {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #244B3D;
+  flex-shrink: 0;
+}
+
+.admin-account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: #242522;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-account-code {
+  letter-spacing: 1.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-dropdown-chevron {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 2px 0 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.admin-account-trigger[aria-expanded="true"] .admin-dropdown-chevron {
+  margin-top: 4px;
+  transform: rotate(225deg);
+}
+
+.admin-account-dropdown {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 205px;
+  padding: 9px;
+  border: 1px solid rgba(36, 75, 61, 0.14);
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 22px rgba(36, 37, 34, 0.12);
+}
+
+.admin-dropdown-label {
+  padding: 9px 10px;
+  color: #858780;
+  font-size: 11px;
+}
+
+.admin-dropdown-code {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 2px 5px 7px;
+  padding: 11px;
+  border-radius: 8px;
+  background: #F3F5F1;
+}
+
+.admin-dropdown-code span {
+  color: #858780;
+  font-size: 10px;
+}
+
+.admin-dropdown-code strong {
+  color: #244B3D;
+  font-size: 14px;
+  letter-spacing: 1.2px;
+}
+
+.admin-account-dropdown button,
+.admin-account-dropdown a {
+  display: block;
+  padding: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #242522;
+  text-align: left;
+  text-decoration: none;
+  font-family: Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.admin-account-dropdown button:hover,
+.admin-account-dropdown a:hover {
+  background: #E9EDE8;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .admin-navbar {
+    padding: 0 4%;
+  }
+
+  .admin-navbar-links {
+    gap: 20px;
+  }
+
+  .admin-navbar-link {
+    font-size: 12px;
+  }
+
+  .admin-navbar-brand {
+    font-size: 13px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 760px) {
+  .admin-navbar {
+    min-height: 82px;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 5%;
+  }
+
+  .admin-navbar-links {
+    position: static;
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 24px;
+    overflow-x: auto;
+    transform: none;
+  }
+
+  .admin-navbar-link {
+    font-size: 12px;
+  }
+
+  .admin-navbar-account {
+    gap: 9px;
+  }
+}

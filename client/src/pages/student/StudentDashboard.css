@@ -1,0 +1,519 @@
+
+/* ========================================
+   DASHBOARD BASE
+======================================== */
+
+.student-dashboard {
+  min-height: 100vh;
+  background: #F7F3ED;
+  color: #242522;
+  font-family: 'Inter', sans-serif;
+}
+
+.dashboard-main {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px 3.75% 55px;
+}
+
+
+/* ========================================
+   WELCOME SECTION
+======================================== */
+
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.dashboard-welcome-content h1 {
+  margin: 0;
+  color: #244B3D;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 1.25;
+}
+
+.dashboard-welcome-content p {
+  margin: 8px 0 0;
+  color: #858780;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Notifications button */
+
+.dashboard-notifications-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 43px;
+  padding: 0 18px;
+  border: 1px solid #244B3D;
+  border-radius: 2px;
+  background: transparent;
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.dashboard-notifications-link:hover {
+  background: #244B3D;
+  color: #F7F3ED;
+}
+
+.notification-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #244B3D;
+}
+
+.dashboard-notifications-link:hover .notification-indicator {
+  background: #F7F3ED;
+}
+
+
+/* ========================================
+   STATISTICS
+======================================== */
+
+.dashboard-statistics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.statistic-card {
+  min-height: 105px;
+  padding: 19px 20px;
+  border: 1px solid rgba(36, 75, 61, 0.13);
+  border-radius: 2px;
+  background: #FFFFFF;
+}
+
+.statistic-card p {
+  margin: 0 0 12px;
+  color: #858780;
+  font-size: 13px;
+}
+
+.statistic-card strong {
+  color: #244B3D;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+
+/* ========================================
+   RECENT ACTIVITY
+======================================== */
+
+.dashboard-activity-section {
+  margin-top: 32px;
+}
+
+.dashboard-panel {
+  min-width: 0;
+  padding: 22px 25px;
+  border: 1px solid rgba(36, 75, 61, 0.13);
+  border-radius: 2px;
+  background: #FFFFFF;
+}
+
+.panel-heading h2,
+.recent-projects-section h2,
+.dashboard-information h2 {
+  margin: 0;
+  color: #242522;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panel-heading p {
+  margin: 6px 0 0;
+  color: #858780;
+  font-size: 12px;
+}
+
+
+/* Activity table */
+
+.activity-table-wrap {
+  width: 100%;
+  margin-top: 17px;
+  overflow-x: auto;
+}
+
+.activity-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Green table heading */
+
+.activity-table thead th {
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid #244B3D;
+  border-radius: 0;
+  background: #244B3D;
+  color: #F7F3ED;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Ensure the first and last heading cells stay square */
+
+.activity-table thead th:first-child,
+.activity-table thead th:last-child {
+  border-radius: 0;
+}
+
+.activity-table tbody td {
+  height: 47px;
+  padding: 0 16px;
+  border-bottom: 1px solid #E8E8E5;
+  color: #343631;
+  font-size: 12px;
+}
+
+.activity-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* Status badges */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 0 11px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.status-badge.pending {
+  background: #F5EBD0;
+  color: #987323;
+}
+
+.status-badge.approved {
+  background: #E9EDE8;
+  color: #244B3D;
+}
+
+.status-badge.rejected {
+  background: #F2E5E2;
+  color: #914E43;
+}
+
+
+/* View all requests */
+
+.activity-view-all {
+  display: inline-block;
+  margin-top: 14px;
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.activity-view-all:hover,
+.section-view-all:hover {
+  text-decoration: underline;
+}
+
+
+/* ========================================
+   RECENTLY ADDED PROJECTS
+======================================== */
+
+.recent-projects-section {
+  margin-top: 40px;
+}
+
+.section-heading-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.section-heading-row > div > p {
+  margin: 7px 0 0;
+  color: #858780;
+  font-size: 12px;
+}
+
+.section-view-all {
+  flex-shrink: 0;
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.recent-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 19px;
+}
+
+
+/* Project cards */
+
+.recent-project-card {
+  display: block;
+  min-width: 0;
+  padding: 14px 16px 17px;
+  border: 1px solid rgba(36, 75, 61, 0.13);
+  border-radius: 2px;
+  background: #FFFFFF;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease;
+}
+
+.recent-project-card:hover {
+  border-color: #244B3D;
+}
+
+.recent-project-card:focus-visible {
+  outline: 2px solid #244B3D;
+  outline-offset: 3px;
+}
+
+
+/* Project preview */
+
+.project-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 105px;
+  padding: 0 15px;
+  border-radius: 0;
+  background: #E9EDE8;
+  color: #244B3D;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.recent-project-card h3 {
+  margin: 14px 0 9px;
+  color: #242522;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.project-category {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 2px;
+  background: #E9EDE8;
+  color: #244B3D;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.recent-project-card p {
+  margin: 13px 0 14px;
+  color: #858780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.project-card-link {
+  color: #244B3D;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* ========================================
+   INFORMATION AND SUPPORT
+======================================== */
+
+.dashboard-information {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-top: 43px;
+  padding: 23px 0;
+  border-top: 1px solid rgba(36, 75, 61, 0.25);
+}
+
+.dashboard-information-content h2 {
+  font-size: 16px;
+}
+
+.dashboard-information-content p {
+  margin: 7px 0 0;
+  color: #858780;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dashboard-information-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.dashboard-information-links a {
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dashboard-information-links a span {
+  margin-left: 4px;
+}
+
+.dashboard-information-links a:hover {
+  text-decoration: underline;
+}
+
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 1000px) {
+
+  .dashboard-main {
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .dashboard-statistics {
+    gap: 15px;
+  }
+
+  .recent-projects-grid {
+    gap: 15px;
+  }
+
+}
+
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 760px) {
+
+  .dashboard-main {
+    padding: 25px 5% 40px;
+  }
+
+  .dashboard-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-welcome-content h1 {
+    font-size: 28px;
+  }
+
+  .dashboard-notifications-link {
+    min-height: 40px;
+  }
+
+  .dashboard-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 23px;
+  }
+
+  .statistic-card {
+    min-height: 96px;
+    padding: 15px;
+  }
+
+  .dashboard-activity-section {
+    margin-top: 24px;
+  }
+
+  .dashboard-panel {
+    padding: 19px 15px;
+  }
+
+  .recent-projects-section {
+    margin-top: 31px;
+  }
+
+  .recent-projects-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  
+
+  .dashboard-information-links {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+}
+
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 420px) {
+
+  .dashboard-statistics {
+    gap: 10px;
+  }
+
+  .statistic-card p {
+    font-size: 11px;
+  }
+
+  .statistic-card strong {
+    font-size: 28px;
+  }
+
+  .activity-table thead th,
+  .activity-table tbody td {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .section-heading-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .dashboard-information-links {
+    gap: 16px;
+  }
+
+}

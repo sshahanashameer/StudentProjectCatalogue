@@ -1,0 +1,27 @@
+
+.nav-link {
+  position: relative;
+  color: #242522;
+  text-decoration: none;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 1px;
+  background-color: #244B3D;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.nav-link.active {
+  color: #244B3D;
+  font-weight: 600;
+}
+
+.nav-link.active::after {
+  opacity: 1;
+}

@@ -1,0 +1,374 @@
+
+.admin-student-details-page {
+  min-height: 100vh;
+  background: #F7F3ED;
+  color: #242522;
+  font-family: "Inter", sans-serif;
+}
+
+.admin-student-details-main {
+  width: min(1180px, 90%);
+  margin: 0 auto;
+  padding: 38px 0 75px;
+}
+
+.admin-student-details-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #526B5C;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-student-details-back:hover {
+  color: #244B3D;
+}
+
+.admin-student-details-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 30px 0 25px;
+}
+
+.admin-student-details-heading > div > p:first-child {
+  margin-bottom: 10px;
+  color: #718276;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.admin-student-details-heading h1 {
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.admin-student-details-heading h1 span {
+  color: #244B3D;
+}
+
+.admin-student-details-heading > div > p:last-child {
+  margin-top: 9px;
+  color: #777970;
+  font-size: 12px;
+}
+
+.admin-student-detail-source {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.admin-student-detail-source.registered {
+  background: #EAF2EC;
+  color: #315F42;
+}
+
+.admin-student-detail-source.request-only {
+  background: #F2EFE6;
+  color: #78673D;
+}
+
+.admin-student-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+  padding: 25px;
+  border: 1px solid #E8E5DD;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.admin-student-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #EAF0EA;
+  color: #244B3D;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.admin-student-profile-info h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.admin-student-profile-info p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: #65685F;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-student-profile-info > span {
+  display: block;
+  margin-top: 8px;
+  color: #92938D;
+  font-size: 10px;
+}
+
+.admin-student-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.admin-student-detail-stats article {
+  padding: 18px;
+  border: 1px solid #E8E5DD;
+  border-radius: 11px;
+  background: #FFFFFF;
+}
+
+.admin-student-detail-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: #EAF0EA;
+  color: #244B3D;
+}
+
+.admin-student-detail-stat-icon.pending {
+  background: #F4F0E4;
+  color: #927337;
+}
+
+.admin-student-detail-stat-icon.approved {
+  background: #EAF2EC;
+  color: #315F42;
+}
+
+.admin-student-detail-stat-icon.rejected {
+  background: #F7ECE9;
+  color: #A34D42;
+}
+
+.admin-student-detail-stats article > span,
+.admin-student-detail-stats article > strong {
+  display: block;
+}
+
+.admin-student-detail-stats article > span {
+  color: #777970;
+  font-size: 11px;
+}
+
+.admin-student-detail-stats article > strong {
+  margin-top: 7px;
+  color: #242522;
+  font-size: 25px;
+  font-weight: 650;
+}
+
+.admin-student-request-history {
+  overflow: hidden;
+  border: 1px solid #E8E5DD;
+  border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.admin-student-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 22px;
+  border-bottom: 1px solid #ECECE7;
+}
+
+.admin-student-history-heading h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.admin-student-history-heading p {
+  margin-top: 6px;
+  color: #85867F;
+  font-size: 11px;
+}
+
+.admin-student-history-heading > span {
+  color: #526B5C;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.admin-student-history-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-student-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-student-history-table th {
+  padding: 14px 17px;
+  background: #FAFAF8;
+  color: #85867F;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.admin-student-history-table td {
+  padding: 16px 17px;
+  border-top: 1px solid #F0F0EB;
+  color: #55574F;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.admin-student-history-table td strong {
+  color: #242522;
+  font-size: 12px;
+}
+
+.admin-student-history-table td a {
+  color: #244B3D;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-student-request-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.admin-student-request-status.pending {
+  background: #F4F0E4;
+  color: #927337;
+}
+
+.admin-student-request-status.approved {
+  background: #EAF2EC;
+  color: #315F42;
+}
+
+.admin-student-request-status.rejected {
+  background: #F7ECE9;
+  color: #A34D42;
+}
+
+.admin-student-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 55px 20px;
+  color: #85867F;
+  text-align: center;
+}
+
+.admin-student-history-empty svg {
+  margin-bottom: 12px;
+  color: #718276;
+}
+
+.admin-student-history-empty h3 {
+  color: #242522;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.admin-student-history-empty p {
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.admin-student-details-footer {
+  margin-top: 20px;
+}
+
+.admin-student-details-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #526B5C;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.admin-student-details-not-found {
+  margin-top: 35px;
+  padding: 40px;
+  border: 1px solid #E8E5DD;
+  border-radius: 12px;
+  background: #FFFFFF;
+  text-align: center;
+}
+
+.admin-student-details-not-found h1 {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.admin-student-details-not-found p {
+  margin: 10px 0 18px;
+  color: #777970;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-student-details-not-found a {
+  color: #244B3D;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  .admin-student-detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-student-details-main {
+    width: 92%;
+    padding-top: 28px;
+  }
+
+  .admin-student-details-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-student-profile-card {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .admin-student-history-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
