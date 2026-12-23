@@ -5,6 +5,7 @@ import {
   useNavigate,
   useParams,
 } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import {
   Pencil,
@@ -15,28 +16,8 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
-import seedProjects from "../../data/Projects";
+import api, { extractErrorMessage, normalizeProject } from "../../services/api";
 import "./ProjectDetails.css";
-
-const STORAGE_KEY = "adminManagedProjects";
-
-function getProjects() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (saved !== null) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (error) {
-    console.error("Could not load projects:", error);
-  }
-
-  return seedProjects.map((project) => ({
-    ...project,
-    published: project.published !== false,
-  }));
-}
 
 function DetailList({ title, items }) {
   return (
@@ -62,11 +43,36 @@ function ProjectDetails() {
   const { projectId } = useParams();
   const navigate = useNavigate();
 
-  const [projects, setProjects] = useState(getProjects);
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ["admin-project-details", projectId],
+    queryFn: async () => {
+      const [projRes, reqRes] = await Promise.all([
+        api.get(`/projects/${projectId}`),
+        api.get("/requests", { params: { limit: 50 } }),
+      ]);
+      return {
+        project: normalizeProject(projRes.data?.data?.project),
+        requests: reqRes.data?.data?.requests || [],
+      };
+    },
+    enabled: Boolean(projectId),
+  });
 
-  const project = projects.find(
-    (item) => String(item.id) === String(projectId)
-  );
+  const [projectOverride, setProjectOverride] = useState(null);
+  const project = projectOverride || data?.project || null;
+  const setProject = setProjectOverride;
+  const requestData = data?.requests || [];
+
+  if (loading) {
+    return (
+      <div className="admin-project-detail-page">
+        <AdminNavbar active="projects" />
+        <main className="admin-project-detail-main">
+          <p>Loading project details...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!project) {
     return <Navigate to="/admin/projects" replace />;
@@ -74,26 +80,18 @@ function ProjectDetails() {
 
   const isPublished = project.published !== false;
 
-  function updateProjects(updatedProjects) {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(updatedProjects)
-    );
-
-    setProjects(updatedProjects);
+  async function togglePublication() {
+    try {
+      const res = await api.patch(`/projects/${project._id || project.id}`, {
+        published: !isPublished,
+      });
+      setProject(normalizeProject(res.data?.data?.project));
+    } catch (error) {
+      window.alert(extractErrorMessage(error, "Unable to update publication status."));
+    }
   }
 
-  function togglePublication() {
-    const updatedProjects = projects.map((item) =>
-      item.id === project.id
-        ? { ...item, published: !isPublished }
-        : item
-    );
-
-    updateProjects(updatedProjects);
-  }
-
-  function deleteProject() {
+  async function deleteProject() {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${project.title}"? This action cannot be undone.`
     );
@@ -101,11 +99,7 @@ function ProjectDetails() {
     if (!confirmed) return;
 
     try {
-      const updatedProjects = projects.filter(
-        (item) => item.id !== project.id
-      );
-
-      updateProjects(updatedProjects);
+      await api.delete(`/projects/${project._id || project.id}`);
       navigate("/admin/projects", {
         replace: true,
         state: {
@@ -114,7 +108,7 @@ function ProjectDetails() {
       });
     } catch (error) {
       console.error("Could not delete project:", error);
-      window.alert("Unable to delete the project.");
+      window.alert(extractErrorMessage(error, "Unable to delete the project."));
     }
   }
 
@@ -122,24 +116,17 @@ function ProjectDetails() {
   const keyFeatures = project.keyFeatures || [];
   const technologies = project.technologies || [];
 
-  const requestData = (() => {
-    try {
-      return JSON.parse(
-        localStorage.getItem("studentSubmittedRequests") || "[]"
-      );
-    } catch {
-      return [];
-    }
-  })();
-
   const projectRequests = requestData.filter(
     (request) =>
       String(
+        request.projectId?._id ||
+        request.projectId?.slug ||
         request.projectId ||
         request.project?.id ||
         request.project
-      ) === String(project.id) ||
+      ) === String(project._id || project.id) ||
       String(
+        request.projectId?.title ||
         request.projectTitle ||
         request.project?.title
       ) === String(project.title)

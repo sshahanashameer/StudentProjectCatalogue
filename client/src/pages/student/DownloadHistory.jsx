@@ -1,36 +1,62 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import { downloadHistory } from "../../data/StudentWorkspaceData";
+import api, { extractErrorMessage } from "../../services/api";
 
 import "./StudentWorkspace.css";
 
+// ==========================================
+// 2. MAIN COMPONENT
+// ==========================================
 function DownloadHistory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [dateFilter, setDateFilter] = useState("All Dates");
 
-  // Combine locally recorded downloads with existing mock records.
-  const [downloadRecords] = useState(() => {
-    let savedRecords = [];
-
-    try {
-      savedRecords = JSON.parse(
-        localStorage.getItem("studentDownloadHistory") || "[]"
-      );
-    } catch {
-      savedRecords = [];
-    }
-
-    return [...savedRecords, ...downloadHistory];
+  const {
+    data: downloadRecords = [],
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["student-downloads"],
+    queryFn: async () => {
+      const res = await api.get("/downloads/mine", { params: { limit: 50 } });
+      return (res.data?.data?.downloads || []).map((d) => ({
+        id: d._id,
+        projectId: d.projectId?.slug || d.projectId?._id,
+        projectName: d.projectId?.title || "Unnamed project",
+        fileName: d.fileName,
+        fileType: d.fileType,
+        date: d.downloadedAt
+          ? new Date(d.downloadedAt).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "—",
+        category: d.projectId?.category || "",
+      }));
+    },
   });
 
-  // Generate categories from both datasets.
+  // Generate categories and dates dynamically from records.
   const categories = [
     ...new Set(
       downloadRecords.map((item) => item.category).filter(Boolean)
+    ),
+  ];
+
+  const dateOptions = [
+    ...new Set(
+      downloadRecords
+        .map((item) => item.date)
+        .filter((d) => d && d !== "—")
     ),
   ];
 
@@ -110,12 +136,23 @@ function DownloadHistory() {
               aria-label="Filter by download date"
             >
               <option value="All Dates">Download Date</option>
-              <option value="28 Nov 2026">28 Nov 2026</option>
-              <option value="26 Nov 2026">26 Nov 2026</option>
-              <option value="21 Nov 2026">21 Nov 2026</option>
+              {dateOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
             </select>
 
           </div>
+
+          {error && (
+            <p className="workspace-feedback" role="alert" style={{ marginBottom: "12px", color: "#9b2c2c" }}>
+              {extractErrorMessage(error, "Unable to load download history.")}
+            </p>
+          )}
+          {isLoading && (
+            <p style={{ marginBottom: "12px" }}>Loading download history...</p>
+          )}
 
           <div className="workspace-table-scroll">
 

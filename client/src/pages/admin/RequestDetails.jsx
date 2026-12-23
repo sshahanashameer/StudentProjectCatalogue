@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   useParams,
@@ -7,21 +7,9 @@ import {
 } from "react-router-dom";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
-import seedProjects from "../../data/Projects";
+import api, { extractErrorMessage } from "../../services/api";
 
 import "./RequestDetails.css";
-
-const REQUESTS_KEY = "studentSubmittedRequests";
-const PROJECTS_KEY = "adminManagedProjects";
-
-function readArray(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
 
 function formatDate(value) {
   if (!value) return "Not available";
@@ -44,38 +32,58 @@ function RequestDetails() {
 
   const id = requestId || searchParams.get("requestId");
 
-  const request = useMemo(() => {
-    return readArray(REQUESTS_KEY).find(
-      (item) => String(item.id) === String(id)
-    );
+  const [request, setRequest] = useState(null);
+  const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [response, setResponse] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get(`/requests/${id}`)
+      .then((res) => {
+        if (!active) return;
+        const r = res.data?.data?.request;
+        if (!r) {
+          setRequest(null);
+          return;
+        }
+        setRequest({
+          ...r,
+          id: r._id,
+          student: r.userId?.name || "Not available",
+          email: r.userId?.email || "",
+          studentId: r.userId?.studentId || "",
+          projectName: r.projectId?.title || "Unnamed project",
+          requestDate: r.createdAt,
+          lastUpdated: r.updatedAt,
+          adminResponse: r.adminReason || "",
+        });
+        setProject(r.projectId || null);
+        setResponse(r.adminReason || "");
+      })
+      .catch(() => {
+        if (active) setRequest(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
-  const projects = useMemo(() => {
-    const saved = localStorage.getItem(PROJECTS_KEY);
-
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      } catch {
-        // Use the original project catalogue.
-      }
-    }
-
-    return seedProjects;
-  }, []);
-
-  const project = projects.find(
-    (item) =>
-      item.id === request?.projectId ||
-      item.title === request?.projectName
-  );
-
-  const [response, setResponse] = useState(
-    request?.adminResponse || ""
-  );
-
-  const [message, setMessage] = useState("");
+  if (loading) {
+    return (
+      <div className="admin-request-detail-page">
+        <AdminNavbar active="requests" />
+        <main className="admin-request-detail-main">
+          <p>Loading request details...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!request) {
     return (
@@ -94,29 +102,18 @@ function RequestDetails() {
     );
   }
 
-  function reviewRequest(status) {
-    const requests = readArray(REQUESTS_KEY);
-
-    const updatedRequests = requests.map((item) => {
-      if (String(item.id) !== String(id)) return item;
-
-      return {
-        ...item,
+  async function reviewRequest(status) {
+    setMessage("");
+    try {
+      await api.patch(`/requests/${id}/status`, {
         status,
-        adminResponse: response.trim(),
-        reviewDate: new Date().toISOString(),
-        lastUpdated: new Date().toISOString(),
-      };
-    });
-
-    localStorage.setItem(
-      REQUESTS_KEY,
-      JSON.stringify(updatedRequests)
-    );
-
-    setMessage(`Request ${status.toLowerCase()} successfully.`);
-
-    navigate("/admin/requests");
+        adminReason: response.trim(),
+      });
+      setMessage(`Request ${status.toLowerCase()} successfully.`);
+      navigate("/admin/requests");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to update request status."));
+    }
   }
 
   return (
@@ -205,9 +202,24 @@ function RequestDetails() {
               <div className="admin-request-attachment">
                 <strong>Supporting Evidence</strong>
 
-                <span>
-                  {request.attachment.name || "Attached document"}
-                </span>
+                {request.attachment.url ? (
+                  <a
+                    href={request.attachment.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: "underline", color: "#244B3D" }}
+                  >
+                    {request.attachment.fileName ||
+                      request.attachment.name ||
+                      "View attached document"}
+                  </a>
+                ) : (
+                  <span>
+                    {request.attachment.fileName ||
+                      request.attachment.name ||
+                      "Attached document"}
+                  </span>
+                )}
               </div>
             )}
           </section>
@@ -266,7 +278,7 @@ function RequestDetails() {
                 </p>
 
                 <p className="admin-request-review-date">
-                  Reviewed: {formatDate(request.reviewDate)}
+                  Reviewed: {formatDate(request.reviewedAt || request.reviewDate)}
                 </p>
               </>
             )}

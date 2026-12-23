@@ -3,117 +3,58 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, Users, Eye, X, ClipboardList } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
+import api from "../../services/api";
 import "./ManageStudents.css";
-import { Link } from "react-router-dom";
-
-const REQUESTS_KEY = "studentSubmittedRequests";
-const STUDENTS_KEY = "registeredStudents";
-
-function readStorage(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
-function buildStudents() {
-  const registeredStudents = readStorage(STUDENTS_KEY);
-  const requests = readStorage(REQUESTS_KEY);
-
-  const studentMap = new Map();
-
-  // Registered student profiles take priority when available.
-  registeredStudents.forEach((student) => {
-    const email = (student.email || "").trim().toLowerCase();
-    const id = student.id || email || student.username;
-
-    if (!id) return;
-
-    studentMap.set(email || String(id), {
-      ...student,
-      id,
-      name: student.name || student.fullName || "Unnamed student",
-      email: student.email || "",
-      source: "Registered",
-      requests: [],
-    });
-  });
-
-  // Request records provide student information until registration
-  // is connected to the application.
-  requests.forEach((request) => {
-    const email = (request.email || "").trim().toLowerCase();
-    const name = (request.student || "").trim();
-
-    if (!email && !name) return;
-
-    const key = email || name.toLowerCase();
-
-    if (!studentMap.has(key)) {
-      studentMap.set(key, {
-        id: email || key,
-        name: name || "Unknown student",
-        email: request.email || "",
-        source: "Request records",
-        requests: [],
-      });
-    }
-
-    const student = studentMap.get(key);
-
-    student.requests.push(request);
-  });
-
-  return Array.from(studentMap.values()).map((student) => ({
-    ...student,
-    requestCount: student.requests.length,
-    pendingCount: student.requests.filter(
-      (request) => (request.status || "Pending") === "Pending"
-    ).length,
-    approvedCount: student.requests.filter(
-      (request) => request.status === "Approved"
-    ).length,
-    rejectedCount: student.requests.filter(
-      (request) => request.status === "Rejected"
-    ).length,
-    lastActivity: student.requests.reduce(
-      (latest, request) => {
-        const date = request.lastUpdated || request.requestDate || "";
-        return date > latest ? date : latest;
-      },
-      ""
-    ),
-  }));
-}
 
 function ManageStudents() {
-  const [students, setStudents] = useState(buildStudents);
+  const [students, setStudents] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [sourceFilter, setSourceFilter] = useState("All Students");
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   useEffect(() => {
-    function refreshStudents() {
-      const updatedStudents = buildStudents();
-      setStudents(updatedStudents);
+    let active = true;
+    Promise.all([
+      api.get("/admin/users", { params: { role: "Student", limit: 50 } }),
+      api.get("/requests", { params: { limit: 50 } }),
+    ])
+      .then(([usersRes, reqRes]) => {
+        if (!active) return;
+        const usersList = usersRes.data?.data?.users || [];
+        const requestsList = reqRes.data?.data?.requests || [];
 
-      setSelectedStudent((current) => {
-        if (!current) return null;
-
-        return (
-          updatedStudents.find(
-            (student) => student.id === current.id
-          ) || null
-        );
+        const mapped = usersList.map((user) => {
+          const userReqs = requestsList.filter(
+            (r) => String(r.userId?._id || r.userId) === String(user._id)
+          );
+          return {
+            ...user,
+            id: user._id,
+            source: "Registered",
+            requests: userReqs.map((r) => ({
+              ...r,
+              id: r._id,
+              projectName: r.projectId?.title || "Unnamed project",
+            })),
+            requestCount: userReqs.length,
+            pendingCount: userReqs.filter((r) => r.status === "Pending").length,
+            approvedCount: userReqs.filter(
+              (r) => r.status === "Approved" || r.status === "Delivered"
+            ).length,
+            rejectedCount: userReqs.filter((r) => r.status === "Rejected").length,
+            lastActivity: userReqs.reduce((latest, r) => {
+              const d = r.updatedAt || r.createdAt || "";
+              return d > latest ? d : latest;
+            }, ""),
+          };
+        });
+        setStudents(mapped);
+      })
+      .catch(() => {
+        if (active) setStudents([]);
       });
-    }
-
-    window.addEventListener("storage", refreshStudents);
-
     return () => {
-      window.removeEventListener("storage", refreshStudents);
+      active = false;
     };
   }, []);
 
@@ -143,10 +84,6 @@ function ManageStudents() {
 
   const registeredCount = students.filter(
     (student) => student.source === "Registered"
-  ).length;
-
-  const requestOnlyCount = students.filter(
-    (student) => student.source === "Request records"
   ).length;
 
   const studentsWithPendingRequests = students.filter(

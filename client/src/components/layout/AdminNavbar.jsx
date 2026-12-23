@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import api, { clearAuthSession, getStoredUser } from "../../services/api";
 import "./AdminNavbar.css";
 
 function AdminNavbar({ active = "dashboard" }) {
@@ -7,7 +8,8 @@ function AdminNavbar({ active = "dashboard" }) {
   const navigate = useNavigate();
   const accountRef = useRef(null);
 
-  const adminCode = localStorage.getItem("adminLoginCode") || "Not available";
+  const user = getStoredUser();
+  const adminCode = user?.username || "Not available";
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -28,11 +30,16 @@ function AdminNavbar({ active = "dashboard" }) {
     };
   }, [isMenuOpen]);
 
-  function handleLogout() {
-    localStorage.removeItem("adminSession");
-    localStorage.removeItem("adminLoginCode");
-    setIsMenuOpen(false);
-    navigate("/admin", { replace: true });
+  async function handleLogout() {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Clear local session regardless of network error
+    } finally {
+      clearAuthSession();
+      setIsMenuOpen(false);
+      navigate("/admin", { replace: true });
+    }
   }
 
   const navItems = [

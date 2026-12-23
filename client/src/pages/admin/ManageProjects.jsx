@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
@@ -13,31 +13,11 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
-import seedProjects from "../../data/Projects";
+import api, { extractErrorMessage, normalizeProject } from "../../services/api";
 import "./ManageProjects.css";
 
-const STORAGE_KEY = "adminManagedProjects";
-
-function loadProjects() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (saved !== null) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (error) {
-    console.error("Could not load admin projects:", error);
-  }
-
-  return seedProjects.map((project) => ({
-    ...project,
-    published: project.published !== false,
-  }));
-}
-
 function ManageProjects() {
-  const [projects, setProjects] = useState(loadProjects);
+  const [projects, setProjects] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] =
     useState("All Categories");
@@ -45,21 +25,22 @@ function ManageProjects() {
     useState("All Statuses");
   const [selectedProject, setSelectedProject] = useState(null);
 
-  function persistProjects(updatedProjects) {
-    setProjects(updatedProjects);
-
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(updatedProjects)
-      );
-    } catch (error) {
-      console.error("Could not save admin projects:", error);
-      window.alert(
-        "The project changes could not be saved in this browser."
-      );
-    }
-  }
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/projects", { params: { includeUnpublished: true, limit: 50 } })
+      .then((res) => {
+        if (active) {
+          setProjects((res.data?.data?.projects || []).map(normalizeProject));
+        }
+      })
+      .catch(() => {
+        if (active) setProjects([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = useMemo(
     () =>
@@ -110,40 +91,47 @@ function ManageProjects() {
 
   const unpublishedCount = projects.length - publishedCount;
 
-  function togglePublication(projectId) {
-    const updatedProjects = projects.map((project) =>
-      project.id === projectId
-        ? {
-            ...project,
-            published: project.published === false,
-          }
-        : project
-    );
+  async function togglePublication(projectId) {
+    const target = projects.find((project) => project.id === projectId);
+    if (!target) return;
 
-    persistProjects(updatedProjects);
-
-    if (selectedProject?.id === projectId) {
-      setSelectedProject(
-        updatedProjects.find((project) => project.id === projectId)
+    try {
+      const nextPublished = target.published === false;
+      const res = await api.patch(`/projects/${target._id || target.id}`, {
+        published: nextPublished,
+      });
+      const updated = normalizeProject(res.data?.data?.project);
+      const updatedProjects = projects.map((project) =>
+        project.id === projectId ? updated : project
       );
+      setProjects(updatedProjects);
+      if (selectedProject?.id === projectId) {
+        setSelectedProject(updated);
+      }
+    } catch (error) {
+      window.alert(extractErrorMessage(error, "Could not update publication status."));
     }
   }
 
-  function deleteProject(project) {
+  async function deleteProject(project) {
     const confirmed = window.confirm(
       `Delete "${project.title}"? This action cannot be undone.`
     );
 
     if (!confirmed) return;
 
-    const updatedProjects = projects.filter(
-      (item) => item.id !== project.id
-    );
+    try {
+      await api.delete(`/projects/${project._id || project.id}`);
+      const updatedProjects = projects.filter(
+        (item) => item.id !== project.id
+      );
+      setProjects(updatedProjects);
 
-    persistProjects(updatedProjects);
-
-    if (selectedProject?.id === project.id) {
-      setSelectedProject(null);
+      if (selectedProject?.id === project.id) {
+        setSelectedProject(null);
+      }
+    } catch (error) {
+      window.alert(extractErrorMessage(error, "Could not delete project."));
     }
   }
 

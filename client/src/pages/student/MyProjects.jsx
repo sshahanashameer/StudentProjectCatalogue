@@ -1,36 +1,62 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import projects from "../../data/Projects";
-import { accessibleProjects } from "../../data/StudentWorkspaceData";
+import api, { normalizeProject } from "../../services/api";
 
 import "./StudentWorkspace.css";
 
 function MyProjects() {
+  const [accessibleProjectData, setAccessibleProjectData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [technology, setTechnology] = useState("All Technologies");
 
-  const accessibleProjectData = accessibleProjects
-    .map((access) => {
-      const project = projects.find(
-        (item) => item.id === access.projectId
-      );
-
-      return project ? { ...project, ...access } : null;
-    })
-    .filter(Boolean);
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/requests/mine", { params: { limit: 50 } })
+      .then((res) => {
+        if (!active) return;
+        const approved = (res.data?.data?.requests || []).filter(
+          (r) => r.status === "Approved" || r.status === "Delivered"
+        );
+        const mapped = approved
+          .map((r) => {
+            const proj = normalizeProject(r.projectId);
+            if (!proj) return null;
+            return {
+              ...proj,
+              projectId: proj.slug || proj._id,
+              lastOpened: r.updatedAt
+                ? new Date(r.updatedAt).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "—",
+            };
+          })
+          .filter(Boolean);
+        setAccessibleProjectData(mapped);
+      })
+      .catch(() => {
+        if (active) setAccessibleProjectData([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = [
-    ...new Set(accessibleProjectData.map((project) => project.category)),
+    ...new Set(accessibleProjectData.map((project) => project.category).filter(Boolean)),
   ];
 
   const technologies = [
     ...new Set(
       accessibleProjectData.flatMap(
-        (project) => project.technologies
+        (project) => project.technologies || []
       )
     ),
   ].sort();

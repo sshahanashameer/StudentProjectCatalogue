@@ -1,50 +1,80 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import StudentNavbar from "../../components/layout/StudentNavbar";
+import api, {
+  extractErrorMessage,
+  getStoredUser,
+  normalizeProject,
+} from "../../services/api";
 import "./StudentDashboard.css";
 
-const statistics = [
-  { label: "Accessible Projects", value: "06" },
-  { label: "Pending Requests", value: "02" },
-  { label: "Approved Requests", value: "04" },
-  { label: "Rejected Requests", value: "01" },
-];
-
-const recentActivity = [
-  {
-    project: "Campus Connect",
-    date: "28 Nov 2026",
-    status: "Pending",
-  },
-  {
-    project: "Smart Vision",
-    date: "25 Nov 2026",
-    status: "Approved",
-  },
-];
-
-const recentProjects = [
-  {
-    title: "Campus Connect",
-    slug: "campus-connect",
-    category: "Web Development",
-    description: "A campus collaboration platform.",
-  },
-  {
-    title: "Smart Vision",
-    slug: "smart-vision",
-    category: "Artificial Intelligence",
-    description: "Computer vision for smart monitoring.",
-  },
-  {
-    title: "Autonomous Rover",
-    slug: "autonomous-rover",
-    category: "Robotics",
-    description: "An autonomous mobile robotics project.",
-  },
-];
-
+// ==========================================
+// 2. MAIN COMPONENT
+// ==========================================
 function StudentDashboard() {
+  const user = getStoredUser();
+  const firstName = (user?.name || "Student").split(" ")[0];
+
+  const {
+    data: dashboardData,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["student-dashboard"],
+    queryFn: async () => {
+      const res = await api.get("/users/me/dashboard");
+      return res.data?.data || {};
+    },
+  });
+
+  const stats = dashboardData?.statistics || {};
+  const statistics = [
+    {
+      label: "Accessible Projects",
+      value: String(stats.accessibleProjects || 0).padStart(2, "0"),
+    },
+    {
+      label: "Pending Requests",
+      value: String(stats.pendingRequests || 0).padStart(2, "0"),
+    },
+    {
+      label: "Approved Requests",
+      value: String(stats.approvedRequests || 0).padStart(2, "0"),
+    },
+    {
+      label: "Rejected Requests",
+      value: String(stats.rejectedRequests || 0).padStart(2, "0"),
+    },
+  ];
+
+  const recentActivity = (dashboardData?.recentActivity || []).map((item) => ({
+    id: item._id,
+    project: item.projectId?.title || "Unnamed project",
+    date: item.createdAt
+      ? new Date(item.createdAt).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "—",
+    status: item.status || "Pending",
+  }));
+
+  const recentProjects = (dashboardData?.recentProjects || [])
+    .slice(0, 3)
+    .map((p) => {
+      const norm = normalizeProject(p);
+      return {
+        title: norm.title,
+        slug: norm.slug || norm._id,
+        category: norm.category,
+        description: norm.publicDescription || norm.description,
+      };
+    });
   return (
     <div className="student-dashboard">
 
@@ -57,7 +87,7 @@ function StudentDashboard() {
 
           <div className="dashboard-welcome-content">
 
-            <h1>Welcome back, Shahana</h1>
+            <h1>Welcome back, {firstName}</h1>
 
             <p>
               Explore projects, track your requests and
@@ -133,10 +163,26 @@ function StudentDashboard() {
                 </thead>
 
                 <tbody>
-
+                  {isLoading && (
+                    <tr>
+                      <td colSpan={3}>Loading recent activity...</td>
+                    </tr>
+                  )}
+                  {!isLoading && error && (
+                    <tr>
+                      <td colSpan={3}>
+                        {extractErrorMessage(error, "Unable to load recent activity.")}
+                      </td>
+                    </tr>
+                  )}
+                  {!isLoading && !error && recentActivity.length === 0 && (
+                    <tr>
+                      <td colSpan={3}>No recent activity yet.</td>
+                    </tr>
+                  )}
                   {recentActivity.map((activity) => (
 
-                    <tr key={activity.project}>
+                    <tr key={activity.id || `${activity.project}-${activity.date}`}>
 
                       <td>{activity.project}</td>
 

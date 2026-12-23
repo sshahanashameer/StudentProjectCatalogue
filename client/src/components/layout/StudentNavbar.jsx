@@ -1,12 +1,20 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import api, { clearAuthSession, getStoredUser } from "../../services/api";
 import "./StudentNavbar.css";
 
+// ==========================================
+// 2. MAIN COMPONENT
+// ==========================================
 function StudentNavbar({ active = "dashboard" }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const accountRef = useRef(null);
+  const currentUser = getStoredUser();
 
   // Close the account menu when clicking outside it.
   useEffect(() => {
@@ -31,11 +39,17 @@ function StudentNavbar({ active = "dashboard" }) {
     };
   }, [isMenuOpen]);
 
-  function handleLogout() {
-  localStorage.removeItem("studentSession");
-  setIsMenuOpen(false);
-  navigate("/login");
-}
+  async function handleLogout() {
+    try {
+      await api.post("/auth/logout");
+    } catch {
+      // Clear local session regardless of network error
+    } finally {
+      clearAuthSession();
+      setIsMenuOpen(false);
+      navigate("/login");
+    }
+  }
 
   const navItems = [
     {
@@ -107,7 +121,9 @@ function StudentNavbar({ active = "dashboard" }) {
             setIsMenuOpen((isOpen) => !isOpen)
           }
         >
-          Student
+          {currentUser?.studentId
+            ? `Student #${currentUser.studentId}`
+            : "Student"}
 
           <span
             className="student-dropdown-chevron"
@@ -119,8 +135,23 @@ function StudentNavbar({ active = "dashboard" }) {
           <div className="student-account-dropdown">
 
   <span className="student-dropdown-label">
-    Student account
+    {currentUser?.name || "Student account"}
+    {currentUser?.studentId ? ` · ID ${currentUser.studentId}` : ""}
   </span>
+
+  <Link
+    to="/student/notifications"
+    onClick={() => setIsMenuOpen(false)}
+  >
+    Notifications
+  </Link>
+
+  <Link
+    to="/student/profile"
+    onClick={() => setIsMenuOpen(false)}
+  >
+    Profile & Password
+  </Link>
 
   <Link
     to="/student/download-history"

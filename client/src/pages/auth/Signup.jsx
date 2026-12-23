@@ -1,9 +1,14 @@
 
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
+import api, {
+  extractErrorMessage,
+  setAuthSession,
+} from "../../services/api";
 
 function Signup() {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
@@ -58,7 +63,7 @@ function Signup() {
   );
 
   // Handle registration form submission
-  function handleSignup(event) {
+  async function handleSignup(event) {
     event.preventDefault();
     setMessage("");
 
@@ -72,7 +77,20 @@ function Signup() {
       return;
     }
 
-    setMessage("Registration service is not connected yet.");
+    try {
+      const response = await api.post("/auth/register", {
+        name: name.trim(),
+        email: email.trim(),
+        username: username.trim(),
+        password,
+      });
+
+      const { token, user } = response.data.data;
+      setAuthSession({ token, user });
+      navigate("/student/dashboard");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to complete registration."));
+    }
   }
 
   // Clear validation messages when editing inputs

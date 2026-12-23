@@ -1,33 +1,52 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/layout/Navbar";
 import ProjectCard from "../components/projects/ProjectCard";
-import projects from "../data/Projects";
+import api, { normalizeProject } from "../services/api";
 import "./BrowseProjects.css";
 
 function BrowseProjects() {
+  const [projects, setProjects] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [sortOrder, setSortOrder] = useState(
     "Sort: Newest First"
   );
 
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/projects", { params: { limit: 50 } })
+      .then((res) => {
+        if (active) {
+          const list = (res.data?.data?.projects || []).map(normalizeProject);
+          setProjects(list);
+        }
+      })
+      .catch(() => {
+        if (active) setProjects([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const categories = useMemo(
-    () => [...new Set(projects.map((project) => project.category))],
-    []
+    () => [...new Set(projects.map((project) => project.category).filter(Boolean))],
+    [projects]
   );
 
   const visibleProjects = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
 
-    const filtered = projects.slice(0, 3).filter((project) => {
+    const filtered = projects.filter((project) => {
       const searchableContent = [
         project.title,
         project.category,
         project.publicDescription,
         project.keywords,
-        ...project.technologies,
+        ...(project.technologies || []),
       ]
         .join(" ")
         .toLowerCase();
@@ -53,7 +72,7 @@ function BrowseProjects() {
     }
 
     return filtered;
-  }, [searchTerm, category, sortOrder]);
+  }, [projects, searchTerm, category, sortOrder]);
 
   return (
     <div className="public-catalogue-page">

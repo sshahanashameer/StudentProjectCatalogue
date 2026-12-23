@@ -1,5 +1,9 @@
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { useState } from "react";
 import Navbar from "../components/layout/Navbar";
+import api, { extractErrorMessage } from "../services/api";
 import "./Contact.css";
 
 function Contact() {
@@ -11,6 +15,8 @@ function Contact() {
   });
 
   const [feedback, setFeedback] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -21,21 +27,41 @@ function Contact() {
     }));
 
     setFeedback("");
+    setErrorMessage("");
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitting(true);
+    setFeedback("");
+    setErrorMessage("");
 
-    setFeedback(
-      "Your form has been validated. Message delivery is not yet connected."
-    );
+    try {
+      const response = await api.post("/contact", {
+        name: form.fullName,
+        email: form.email,
+        subject: form.subject,
+        message: form.message,
+      });
 
-    setForm({
-      fullName: "",
-      email: "",
-      subject: "",
-      message: "",
-    });
+      setFeedback(
+        response.data?.message ||
+          "Your inquiry has been received. Our team will respond shortly."
+      );
+
+      setForm({
+        fullName: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch (error) {
+      setErrorMessage(
+        extractErrorMessage(error, "Unable to send your message right now.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -141,9 +167,20 @@ function Contact() {
               <button
                 type="submit"
                 className="contact-submit-button"
+                disabled={submitting}
               >
-                Submit Message
+                {submitting ? "Sending..." : "Submit Message"}
               </button>
+
+              {errorMessage && (
+                <p
+                  className="contact-feedback"
+                  role="alert"
+                  style={{ color: "#9b2c2c" }}
+                >
+                  {errorMessage}
+                </p>
+              )}
 
               {feedback && (
                 <p

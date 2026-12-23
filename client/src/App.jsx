@@ -4,15 +4,17 @@ import {
   Routes,
   Route,
   Navigate,
-  Link,
   useLocation,
 } from "react-router-dom";
 
 import { useLayoutEffect } from "react";
+import { getAuthToken, getStoredUser } from "./services/api";
 
 import Landing from "./pages/Landing";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
 import AdminLogin from "./pages/admin/AdminLogin";
 
 import StudentDashboard from "./pages/student/StudentDashboard";
@@ -23,6 +25,8 @@ import RequestDetails from "./pages/student/RequestDetails";
 import RequestAccess from "./pages/student/RequestAccess";
 import DownloadHistory from "./pages/student/DownloadHistory";
 import AccessibleProjectDetails from "./pages/student/AccessibleProjectDetails";
+import StudentNotifications from "./pages/student/StudentNotifications";
+import StudentProfile from "./pages/student/StudentProfile";
 
 import PublicBrowseProjects from "./pages/BrowseProjects";
 import ProjectDetails from "./pages/ProjectDetails";
@@ -58,38 +62,15 @@ function ScrollToTop() {
   return null;
 }
 
-// Protect student-only pages using the frontend demo session.
+// Protect student-only pages using the authenticated session.
 function StudentRoute({ children }) {
-  const isStudentLoggedIn =
-    localStorage.getItem("studentSession") === "active";
+  const token = getAuthToken();
+  const user = getStoredUser();
+  const isStudentLoggedIn = Boolean(token && user?.role === "Student");
 
   return isStudentLoggedIn
     ? children
     : <Navigate to="/login" replace />;
-}
-
-// Temporary placeholder for pages not yet implemented.
-function PlaceholderPage({ pageName }) {
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center">
-
-      <h1 className="text-3xl font-bold">
-        {pageName}
-      </h1>
-
-      <p className="mt-3 text-sm">
-        This page has not been implemented yet.
-      </p>
-
-      <Link
-        to="/student/dashboard"
-        className="mt-6 text-[#244B3D] underline"
-      >
-        Return to Dashboard
-      </Link>
-
-    </div>
-  );
 }
 
 function App() {
@@ -115,6 +96,16 @@ function App() {
         <Route
           path="/signup"
           element={<Signup />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
+
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
         />
 
         <Route
@@ -314,7 +305,18 @@ function App() {
           path="/student/notifications"
           element={
             <StudentRoute>
-              <PlaceholderPage pageName="Notifications" />
+              <StudentNotifications />
+            </StudentRoute>
+          }
+        />
+
+        {/* STUDENT PROFILE */}
+
+        <Route
+          path="/student/profile"
+          element={
+            <StudentRoute>
+              <StudentProfile />
             </StudentRoute>
           }
         />

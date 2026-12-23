@@ -1,5 +1,5 @@
 
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FolderKanban,
@@ -14,28 +14,8 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
-import seedProjects from "../../data/Projects";
+import api, { normalizeProject } from "../../services/api";
 import "./AdminDashboard.css";
-
-const readArray = (key) => {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-};
-
-const getProjects = () => {
-  const saved = readArray("adminManagedProjects");
-
-  return saved.length
-    ? saved
-    : seedProjects.map((project) => ({
-        ...project,
-        published: project.published !== false,
-      }));
-};
 
 function formatDate(value) {
   if (!value) return "Date unavailable";
@@ -51,17 +31,36 @@ function formatDate(value) {
 }
 
 function AdminDashboard() {
-  const projects = useMemo(() => getProjects(), []);
+  const [projects, setProjects] = useState([]);
+  const [requests, setRequests] = useState([]);
+  const [students, setStudents] = useState([]);
 
-  const requests = useMemo(
-    () => readArray("studentSubmittedRequests"),
-    []
-  );
-
-  const students = useMemo(
-    () => readArray("registeredStudents"),
-    []
-  );
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get("/projects", { params: { includeUnpublished: true, limit: 50 } }),
+      api.get("/requests", { params: { limit: 50 } }),
+      api.get("/admin/users", { params: { role: "Student", limit: 50 } }),
+    ])
+      .then(([projRes, reqRes, usersRes]) => {
+        if (!active) return;
+        setProjects((projRes.data?.data?.projects || []).map(normalizeProject));
+        const mappedReqs = (reqRes.data?.data?.requests || []).map((r) => ({
+          ...r,
+          id: r._id,
+          student: r.userId?.name || "Unknown student",
+          email: r.userId?.email || "",
+          projectName: r.projectId?.title || "Unnamed project",
+          lastUpdated: r.updatedAt || r.createdAt,
+        }));
+        setRequests(mappedReqs);
+        setStudents(usersRes.data?.data?.users || []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const publishedCount = projects.filter(
     (project) => project.published !== false
@@ -296,8 +295,9 @@ function AdminDashboard() {
                         <div className="admin-dashboard-request-info">
                           <strong>
                             {request.studentName ||
+                              request.student ||
                               request.name ||
-                              request.studentEmail ||
+                              request.email ||
                               "Student request"}
                           </strong>
 
@@ -343,9 +343,8 @@ function AdminDashboard() {
             <Clock3 size={15} />
 
             <span>
-              Dashboard information is read from the records currently
-              stored in this browser. Backend integration is not yet
-              connected.
+              Dashboard statistics and recent activity are loaded live from
+              the SafeDrive360 database.
             </span>
           </div>
 

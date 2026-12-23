@@ -1,24 +1,72 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { Link, useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import projects from "../../data/Projects";
-import { studentRequests } from "../../data/StudentWorkspaceData";
+import api, { getStoredUser, normalizeProject } from "../../services/api";
 
 import "./StudentWorkspace.css";
 
+// ==========================================
+// 2. MAIN COMPONENT
+// ==========================================
 function RequestDetails() {
   const { requestId } = useParams();
+  const currentUser = getStoredUser();
 
-  const request = studentRequests.find(
-    (item) => item.id === requestId
-  );
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ["student-request", requestId],
+    queryFn: async () => {
+      const res = await api.get(`/requests/${requestId}`);
+      const r = res.data?.data?.request;
+      if (!r) return null;
+      const proj = normalizeProject(r.projectId);
+      return {
+        project: proj,
+        request: {
+          ...r,
+          id: r._id,
+          student: r.userId?.name || currentUser?.name || "Student",
+          email: r.userId?.email || currentUser?.email || "—",
+          projectId: proj?.slug || proj?._id,
+          projectName: proj?.title || "Unnamed project",
+          category: proj?.category || "",
+          requestDate: r.createdAt
+            ? new Date(r.createdAt).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—",
+          lastUpdated: r.updatedAt
+            ? new Date(r.updatedAt).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—",
+        },
+      };
+    },
+    enabled: Boolean(requestId),
+  });
 
-  const project = request
-    ? projects.find(
-        (item) => item.id === request.projectId
-      )
-    : null;
+  const request = data?.request || null;
+  const project = data?.project || null;
+
+  if (loading) {
+    return (
+      <div className="student-workspace-page">
+        <StudentNavbar active="requests" />
+        <main className="student-workspace-main">
+          <p>Loading request details...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!request || !project) {
     return (

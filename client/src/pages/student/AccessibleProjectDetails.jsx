@@ -1,26 +1,100 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import projects from "../../data/Projects";
-import { accessibleProjects } from "../../data/StudentWorkspaceData";
+import api, { extractErrorMessage, normalizeProject } from "../../services/api";
 
 import "./StudentWorkspace.css";
 
+// ==========================================
+// 2. MAIN COMPONENT
+// ==========================================
 function AccessibleProjectDetails() {
   const { projectId } = useParams();
+  const queryClient = useQueryClient();
   const [downloadMessage, setDownloadMessage] = useState("");
+  const [rating, setRating] = useState(5);
   const [review, setReview] = useState("");
   const [showReviewForm, setShowReviewForm] = useState(false);
 
-  const project = projects.find(
-    (item) => item.id === projectId
-  );
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ["accessible-project", projectId],
+    queryFn: async () => {
+      const [projRes, reqRes, revRes] = await Promise.all([
+        api.get(`/projects/${projectId}`),
+        api.get("/requests/mine", { params: { limit: 50 } }),
+        api.get(`/projects/${projectId}/reviews`).catch(() => ({ data: { data: { reviews: [] } } })),
+      ]);
 
-  const access = accessibleProjects.find(
-    (item) => item.projectId === projectId
-  );
+      const proj = normalizeProject(projRes.data?.data?.project);
+      const approvedReq = (reqRes.data?.data?.requests || []).find(
+        (r) =>
+          (r.status === "Approved" || r.status === "Delivered") &&
+          (String(r.projectId?._id || r.projectId) === String(proj?._id) ||
+            String(r.projectId?.slug) === String(projectId))
+      );
+
+      const accessInfo = approvedReq
+        ? {
+            projectId: proj?.slug || proj?._id,
+            lastOpened: approvedReq.updatedAt
+              ? new Date(approvedReq.updatedAt).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "—",
+            resources:
+              proj?.resources?.length > 0
+                ? proj.resources.map((res) => ({
+                    id: res._id,
+                    name: res.fileName,
+                    fileName: res.fileName,
+                    type: res.fileType,
+                    size: res.sizeBytes
+                      ? `${(res.sizeBytes / (1024 * 1024)).toFixed(2)} MB`
+                      : "File",
+                  }))
+                : [
+                    {
+                      id: "default-resource",
+                      name: "Project Package",
+                      fileName: proj?.title || "Project Package",
+                      type: "ZIP",
+                      size: "Available",
+                    },
+                  ],
+          }
+        : null;
+
+      return {
+        project: proj,
+        access: accessInfo,
+        reviews: revRes.data?.data?.reviews || [],
+      };
+    },
+    enabled: Boolean(projectId),
+  });
+
+  const project = data?.project || null;
+  const access = data?.access || null;
+  const reviews = data?.reviews || [];
+
+  if (loading) {
+    return (
+      <div className="student-workspace-page">
+        <StudentNavbar active="projects" />
+        <main className="student-workspace-main">
+          <p>Loading project details...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!project || !access) {
     return (
@@ -47,61 +121,48 @@ function AccessibleProjectDetails() {
     );
   }
 
-  function handleDownload(resource) {
-    // Demonstration only: no real resource file is attached.
-    const downloadRecord = {
-      id: `demo-${resource.id}-${Date.now()}`,
-      projectId: project.id,
-      projectName: project.title,
-      fileName: resource.fileName,
-      fileType: resource.type,
-      date: new Date().toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      }),
-      category: project.category,
-    };
-
-    const existingHistory = JSON.parse(
-      localStorage.getItem("studentDownloadHistory") || "[]"
-    );
-
-    localStorage.setItem(
-      "studentDownloadHistory",
-      JSON.stringify([downloadRecord, ...existingHistory])
-    );
-
-    setDownloadMessage(
-      `${resource.name}: demo download recorded. No actual file is attached yet.`
-    );
+  async function handleDownload(resource) {
+    try {
+      const payload =
+        resource.id && resource.id !== "default-resource"
+          ? { assetId: resource.id }
+          : {};
+      const res = await api.post(
+        `/projects/${project._id || project.id}/download`,
+        payload
+      );
+      const url = res.data?.data?.downloadUrl;
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+      setDownloadMessage(`${resource.name}: download link generated.`);
+    } catch (error) {
+      setDownloadMessage(
+        extractErrorMessage(error, "Unable to download project resource.")
+      );
+    }
   }
 
-  function handleReviewSubmit(event) {
+  async function handleReviewSubmit(event) {
     event.preventDefault();
 
     if (!review.trim()) return;
 
-    // Keep review local until a backend is implemented.
-    const existingReviews = JSON.parse(
-      localStorage.getItem("studentProjectReviews") || "[]"
-    );
-
-    localStorage.setItem(
-      "studentProjectReviews",
-      JSON.stringify([
-        ...existingReviews,
-        {
-          projectId: project.id,
-          review: review.trim(),
-          submittedAt: new Date().toISOString(),
-        },
-      ])
-    );
-
-    setReview("");
-    setShowReviewForm(false);
-    setDownloadMessage("Your demo review has been saved locally.");
+    try {
+      await api.post(`/projects/${project._id || project.id}/reviews`, {
+        rating: Number(rating),
+        comment: review.trim(),
+      });
+      setReview("");
+      setRating(5);
+      setShowReviewForm(false);
+      setDownloadMessage("Your review has been submitted.");
+      queryClient.invalidateQueries({ queryKey: ["accessible-project", projectId] });
+    } catch (error) {
+      setDownloadMessage(
+        extractErrorMessage(error, "Unable to submit review.")
+      );
+    }
   }
 
   return (
@@ -237,6 +298,29 @@ function AccessibleProjectDetails() {
                 className="workspace-review-form"
                 onSubmit={handleReviewSubmit}
               >
+                <label htmlFor="project-rating">
+                  Rating (1 to 5)
+                </label>
+
+                <select
+                  id="project-rating"
+                  value={rating}
+                  onChange={(event) => setRating(Number(event.target.value))}
+                  style={{
+                    padding: "8px 10px",
+                    borderRadius: "8px",
+                    border: "1px solid #d2ccc0",
+                    marginBottom: "10px",
+                    background: "#fff",
+                  }}
+                >
+                  <option value={5}>5 - Excellent</option>
+                  <option value={4}>4 - Very Good</option>
+                  <option value={3}>3 - Good</option>
+                  <option value={2}>2 - Fair</option>
+                  <option value={1}>1 - Needs Improvement</option>
+                </select>
+
                 <label htmlFor="project-review">
                   Your Review
                 </label>
@@ -246,6 +330,7 @@ function AccessibleProjectDetails() {
                   value={review}
                   onChange={(event) => setReview(event.target.value)}
                   placeholder="Share your experience with this project..."
+                  minLength={3}
                   required
                 />
 
@@ -257,6 +342,33 @@ function AccessibleProjectDetails() {
                 </button>
               </form>
             )}
+
+            <div className="project-overview-section" style={{ marginTop: "20px" }}>
+              <h3>Student Reviews ({reviews.length})</h3>
+              {reviews.length === 0 ? (
+                <p>No reviews yet for this project.</p>
+              ) : (
+                <div style={{ display: "grid", gap: "10px", marginTop: "8px" }}>
+                  {reviews.map((item) => (
+                    <article
+                      key={item._id}
+                      style={{
+                        padding: "10px 12px",
+                        borderRadius: "8px",
+                        background: "#f7f3ed",
+                        border: "1px solid #e4ded2",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", fontWeight: 600 }}>
+                        <span>{item.userId?.name || "Student"}</span>
+                        <span>{item.rating} / 5</span>
+                      </div>
+                      <p style={{ marginTop: "4px", fontSize: "13px" }}>{item.comment}</p>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
 
           </section>
 

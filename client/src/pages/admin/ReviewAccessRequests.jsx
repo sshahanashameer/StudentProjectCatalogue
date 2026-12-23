@@ -1,25 +1,46 @@
 
-import { useMemo, useState } from "react";
-import { Search, Eye, FileText } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import AdminNavbar from "../../components/layout/AdminNavbar";
+import api from "../../services/api";
 import "./ReviewAccessRequests.css";
 
-const STORAGE_KEY = "studentSubmittedRequests";
-
-function getSubmittedRequests() {
-  try {
-    const requests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(requests) ? requests : [];
-  } catch {
-    return [];
-  }
-}
-
 function ReviewAccessRequests() {
-  const [requests] = useState(getSubmittedRequests);
+  const [requests, setRequests] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/requests", { params: { limit: 50 } })
+      .then((res) => {
+        if (active) {
+          const list = (res.data?.data?.requests || []).map((r) => ({
+            ...r,
+            id: r._id,
+            student: r.userId?.name || "Unknown student",
+            email: r.userId?.email || "",
+            projectName: r.projectId?.title || "Unnamed project",
+            requestDate: r.createdAt
+              ? new Date(r.createdAt).toLocaleDateString("en-IN", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "—",
+          }));
+          setRequests(list);
+        }
+      })
+      .catch(() => {
+        if (active) setRequests([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const counts = useMemo(() => ({
     total: requests.length,

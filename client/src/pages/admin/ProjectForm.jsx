@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   Save,
   FileText,
   ListChecks,
@@ -9,34 +8,14 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
-import seedProjects from "../../data/Projects";
+import api, { extractErrorMessage } from "../../services/api";
 import "./ProjectForm.css";
-
-const STORAGE_KEY = "adminManagedProjects";
 
 const sections = [
   { id: "basic-information", label: "Basic Information" },
   { id: "project-details", label: "Project Details" },
   { id: "media-uploads", label: "Media & Uploads" },
 ];
-
-function getProjects() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (saved !== null) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (error) {
-    console.error("Could not load projects:", error);
-  }
-
-  return seedProjects.map((project) => ({
-    ...project,
-    published: project.published !== false,
-  }));
-}
 
 function toList(value) {
   return Array.isArray(value) ? value.join("\n") : "";
@@ -78,25 +57,6 @@ function createInitialForm(project, mode) {
   };
 }
 
-function createProjectId(title, existingProjects) {
-  const base =
-    title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "") || "project";
-
-  let id = base;
-  let suffix = 2;
-
-  while (existingProjects.some((project) => project.id === id)) {
-    id = `${base}-${suffix}`;
-    suffix++;
-  }
-
-  return id;
-}
-
 function ProjectForm({ mode, project }) {
   const navigate = useNavigate();
   const isEdit = mode === "edit";
@@ -107,6 +67,8 @@ function ProjectForm({ mode, project }) {
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [resourceFile, setResourceFile] = useState(null);
 
   function updateField(event) {
     const { name, value, type, checked } = event.target;
@@ -121,6 +83,11 @@ function ProjectForm({ mode, project }) {
     const { name, files } = event.target;
 
     if (files && files.length > 0) {
+      if (name === "thumbnailName") {
+        setThumbnailFile(files[0]);
+      } else if (name === "resourceName") {
+        setResourceFile(files[0]);
+      }
       setForm((current) => ({
         ...current,
         [name]: files[0].name,
@@ -128,7 +95,7 @@ function ProjectForm({ mode, project }) {
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
@@ -175,67 +142,40 @@ function ProjectForm({ mode, project }) {
     setSaving(true);
 
     try {
-      const currentProjects = getProjects();
-
-      const duplicate = currentProjects.some(
-        (item) =>
-          item.title.trim().toLowerCase() ===
-            form.title.trim().toLowerCase() &&
-          item.id !== project?.id
+      const formData = new FormData();
+      formData.append("title", form.title.trim());
+      formData.append("category", form.category.trim());
+      formData.append("course", form.course.trim());
+      formData.append("level", form.level);
+      formData.append("owner", form.owner.trim());
+      formData.append("contributors", String(contributorCount));
+      formData.append("description", form.description.trim());
+      formData.append(
+        "publicDescription",
+        form.publicDescription.trim() || form.description.trim()
       );
+      formData.append(
+        "detailsDescription",
+        form.detailsDescription.trim() || form.description.trim()
+      );
+      formData.append("objectives", JSON.stringify(parseList(form.objectives)));
+      formData.append("keyFeatures", JSON.stringify(parseList(form.keyFeatures)));
+      formData.append("techStack", JSON.stringify(parseList(form.technologies)));
+      formData.append("keywords", form.keywords.trim());
+      formData.append("published", String(Boolean(form.published)));
 
-      if (duplicate) {
-        setError("A project with this title already exists.");
-        setSaving(false);
-        return;
+      if (thumbnailFile) {
+        formData.append("images", thumbnailFile);
+      }
+      if (resourceFile) {
+        formData.append("resources", resourceFile);
       }
 
-      const projectData = {
-        ...(isEdit ? project : {}),
-
-        id:
-          project?.id ||
-          createProjectId(form.title, currentProjects),
-
-        title: form.title.trim(),
-        category: form.category.trim(),
-        course: form.course.trim(),
-        level: form.level,
-        owner: form.owner.trim(),
-        contributors: contributorCount,
-
-        description: form.description.trim(),
-
-        publicDescription:
-          form.publicDescription.trim() ||
-          form.description.trim(),
-
-        detailsDescription:
-          form.detailsDescription.trim() ||
-          form.description.trim(),
-
-        objectives: parseList(form.objectives),
-        keyFeatures: parseList(form.keyFeatures),
-        technologies: parseList(form.technologies),
-
-        keywords: form.keywords.trim(),
-
-        thumbnailName: form.thumbnailName,
-        resourceName: form.resourceName,
-
-        published: form.published,
-      };
-
-      const updatedProjects = isEdit
-        ? currentProjects.map((item) =>
-            item.id === project.id ? projectData : item
-          )
-        : [...currentProjects, projectData];
-
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(updatedProjects)
-      );
+      if (isEdit) {
+        await api.patch(`/projects/${project._id || project.id}`, formData);
+      } else {
+        await api.post("/projects", formData);
+      }
 
       navigate("/admin/projects", {
         replace: true,
@@ -249,7 +189,7 @@ function ProjectForm({ mode, project }) {
       console.error("Project save error:", saveError);
 
       setError(
-        "Unable to save the project. Please check browser storage."
+        extractErrorMessage(saveError, "Unable to save the project.")
       );
 
       setSaving(false);

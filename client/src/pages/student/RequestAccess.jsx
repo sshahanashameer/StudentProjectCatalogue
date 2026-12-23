@@ -4,35 +4,22 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FileText, Image as ImageIcon, Upload, X } from "lucide-react";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import projects from "../../data/Projects";
+import api, { extractErrorMessage, normalizeProject } from "../../services/api";
 
 import {
   validateEvidenceFile,
   EVIDENCE_ACCEPT,
-  saveEvidenceFile,
-  removeEvidenceFile,
 } from "../../utils/EvidenceValidation";
 
 import "./RequestAccess.css";
-
-const STORAGE_KEY = "studentSubmittedRequests";
-const DRAFT_STORAGE_KEY = "studentRequestDrafts";
-
-function readStorage(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
 
 function RequestAccess() {
   const { projectId } = useParams();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
-  const draftId = `draft-${projectId}`;
+  const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const [reason, setReason] = useState("");
   const [intendedUse, setIntendedUse] = useState("");
@@ -45,23 +32,39 @@ function RequestAccess() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
 
-  const project = projects.find(
-    (item) => item.id === projectId
-  );
-
-  // Restore an existing draft for this project.
   useEffect(() => {
-    const drafts = readStorage(DRAFT_STORAGE_KEY);
-    const existingDraft = drafts.find(
-      (draft) => draft.id === draftId
-    );
+    let active = true;
+    Promise.all([
+      api.get(`/projects/${projectId}`),
+      api.get("/requests/drafts"),
+    ])
+      .then(([projRes, draftsRes]) => {
+        if (!active) return;
+        const proj = normalizeProject(projRes.data?.data?.project);
+        setProject(proj);
 
-    if (existingDraft) {
-      setReason(existingDraft.reason || "");
-      setIntendedUse(existingDraft.intendedUse || "");
-      setSavedAttachmentInfo(existingDraft.attachment || null);
-    }
-  }, [draftId]);
+        const drafts = draftsRes.data?.data?.drafts || [];
+        const existingDraft = drafts.find(
+          (d) =>
+            String(d.projectId?._id || d.projectId) === String(proj?._id) ||
+            String(d.projectId?.slug) === String(projectId)
+        );
+        if (existingDraft) {
+          setReason(existingDraft.reason || "");
+          setIntendedUse(existingDraft.intendedUse || "");
+          setSavedAttachmentInfo(existingDraft.attachment || null);
+        }
+      })
+      .catch(() => {
+        if (active) setProject(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
 
   const previewUrl =
     attachment && attachment.type.startsWith("image/")
@@ -75,6 +78,17 @@ function RequestAccess() {
       }
     };
   }, [previewUrl]);
+
+  if (loading) {
+    return (
+      <div className="student-workspace-page">
+        <StudentNavbar active="browse" />
+        <main className="student-workspace-main">
+          <p>Loading project details...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!project) {
     return (
@@ -125,12 +139,6 @@ function RequestAccess() {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-
-    try {
-      await removeEvidenceFile(draftId);
-    } catch {
-      // Removing the local attachment reference is still allowed.
-    }
   }
 
   async function handleSaveDraft() {
@@ -150,60 +158,27 @@ function RequestAccess() {
           setIsSavingDraft(false);
           return;
         }
-
-        await saveEvidenceFile(draftId, attachment);
       }
 
-      const drafts = readStorage(DRAFT_STORAGE_KEY);
-      const today = new Date().toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      const formData = new FormData();
+      formData.append("projectId", project._id || project.id);
+      formData.append("reason", reason.trim());
+      formData.append("intendedUse", intendedUse.trim());
+      if (attachment) {
+        formData.append("attachment", attachment);
+      }
 
-      const existingDraft = drafts.find(
-        (draft) => draft.id === draftId
-      );
-
-      const draft = {
-        id: draftId,
-        projectId: project.id,
-        projectName: project.title,
-        category: project.category,
-        requestDate: existingDraft?.requestDate || today,
-        lastUpdated: today,
-        status: "Draft",
-        student: "Arjun Nair",
-        email: "arjun@example.com",
-        reason: reason.trim(),
-        intendedUse: intendedUse.trim(),
-        attachment: attachment
-          ? {
-              fileName: attachment.name,
-              fileType: attachment.type,
-              fileSize: attachment.size,
-              storage: "IndexedDB",
-            }
-          : savedAttachmentInfo,
-      };
-
-      const updatedDrafts = [
-        draft,
-        ...drafts.filter((item) => item.id !== draftId),
-      ];
-
-      localStorage.setItem(
-        DRAFT_STORAGE_KEY,
-        JSON.stringify(updatedDrafts)
-      );
+      await api.post("/requests/drafts", formData);
 
       navigate("/student/requests", {
         state: { draftSaved: true },
       });
     } catch (draftError) {
       setError(
-        draftError.message ||
+        extractErrorMessage(
+          draftError,
           "Something went wrong while saving your draft."
+        )
       );
       setIsSavingDraft(false);
     }
@@ -219,52 +194,6 @@ function RequestAccess() {
 
     setIsSubmitting(true);
 
-    const existingRequests = readStorage(STORAGE_KEY);
-
-    const alreadyRequested = existingRequests.some(
-      (request) =>
-        request.projectId === projectId &&
-        request.status === "Pending"
-    );
-
-    if (alreadyRequested) {
-      setError(
-        "You already have a pending access request for this project."
-      );
-      setIsSubmitting(false);
-      return;
-    }
-
-    const today = new Date().toLocaleDateString("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-
-    const requestId = `request-${Date.now()}`;
-
-    const newRequest = {
-      id: requestId,
-      projectId: project.id,
-      projectName: project.title,
-      category: project.category,
-      requestDate: today,
-      lastUpdated: today,
-      status: "Pending",
-      student: "Arjun Nair",
-      email: "arjun@example.com",
-      reason: reason.trim(),
-      intendedUse: intendedUse.trim(),
-      attachment: attachment
-        ? {
-            fileName: attachment.name,
-            fileType: attachment.type,
-            fileSize: attachment.size,
-            storage: "IndexedDB",
-          }
-        : null,
-    };
-
     try {
       if (attachment) {
         const validation = validateEvidenceFile(attachment);
@@ -274,46 +203,27 @@ function RequestAccess() {
           setIsSubmitting(false);
           return;
         }
-
-        await saveEvidenceFile(requestId, attachment);
       }
 
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([newRequest, ...existingRequests])
-      );
-
-      // Remove the saved draft only after the request is persisted.
-      const drafts = readStorage(DRAFT_STORAGE_KEY);
-
-      localStorage.setItem(
-        DRAFT_STORAGE_KEY,
-        JSON.stringify(
-          drafts.filter((draft) => draft.id !== draftId)
-        )
-      );
-
-      try {
-        await removeEvidenceFile(draftId);
-      } catch {
-        // Do not interrupt a successful submission.
+      const formData = new FormData();
+      formData.append("projectId", project._id || project.id);
+      formData.append("reason", reason.trim());
+      formData.append("intendedUse", intendedUse.trim());
+      if (attachment) {
+        formData.append("attachment", attachment);
       }
+
+      await api.post("/requests", formData);
 
       navigate("/student/requests", {
         state: { requestSubmitted: true },
       });
     } catch (submissionError) {
-      if (attachment) {
-        try {
-          await removeEvidenceFile(requestId);
-        } catch {
-          // Preserve the original submission error.
-        }
-      }
-
       setError(
-        submissionError.message ||
+        extractErrorMessage(
+          submissionError,
           "Something went wrong while submitting your request."
+        )
       );
 
       setIsSubmitting(false);

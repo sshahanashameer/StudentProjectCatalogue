@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
+import api, {
+  extractErrorMessage,
+  setAuthSession,
+} from "../../services/api";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -10,15 +14,33 @@ function Login() {
 
   const navigate = useNavigate();
 
-  // Frontend-only demonstration login
-  function handleLogin(event) {
-  event.preventDefault();
+  async function handleLogin(event) {
+    event.preventDefault();
+    setMessage("");
 
-  // Establish the frontend-only student session.
-  localStorage.setItem("studentSession", "active");
+    if (!email.trim() || !password) {
+      setMessage("Please enter your email and password.");
+      return;
+    }
 
-  navigate("/student/dashboard");
-}
+    try {
+      const response = await api.post("/auth/login", {
+        email: email.trim(),
+        password,
+      });
+
+      const { token, user } = response.data.data;
+      if (user?.role !== "Student") {
+        setMessage("Please use the Admin portal to sign in as an administrator.");
+        return;
+      }
+
+      setAuthSession({ token, user });
+      navigate("/student/dashboard");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to sign in."));
+    }
+  }
   return (
     <div className="min-h-screen bg-[#F7F3ED]">
 
@@ -236,6 +258,16 @@ function Login() {
                 {message}
               </p>
             )}
+
+            {/* Forgot password link */}
+            <div className="mt-3 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-[13px] text-[#244B3D] underline underline-offset-[4px]"
+              >
+                Forgot password?
+              </Link>
+            </div>
 
             {/* Sign-up prompt */}
             <p className="

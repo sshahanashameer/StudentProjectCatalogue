@@ -1,15 +1,19 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import {
   Link,
   useLocation,
   useNavigate,
   useParams,
 } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 
 import Navbar from "../components/layout/Navbar";
 import StudentNavbar from "../components/layout/StudentNavbar";
 
-import projects from "../data/Projects";
+import api, { normalizeProject } from "../services/api";
 
 import "./ProjectDetails.css";
 
@@ -27,9 +31,29 @@ function ProjectDetails() {
 
   const isStudentView = source === "student";
 
-  const project = projects.find(
-    (item) => item.id === projectId
-  );
+  const { data: project = null, isLoading: loading } = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: async () => {
+      const res = await api.get(`/projects/${projectId}`);
+      return normalizeProject(res.data?.data?.project);
+    },
+    enabled: Boolean(projectId),
+  });
+
+  if (loading) {
+    return (
+      <div className="project-details-page">
+        {isStudentView ? (
+          <StudentNavbar active="browse" />
+        ) : (
+          <Navbar variant="public" activePage="projects" />
+        )}
+        <main className="project-details-main project-not-found">
+          <p>Loading project...</p>
+        </main>
+      </div>
+    );
+  }
 
   if (!project) {
     return (

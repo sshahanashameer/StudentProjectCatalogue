@@ -1,120 +1,151 @@
 
+// ==========================================
+// 1. IMPORTS
+// ==========================================
 import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import StudentNavbar from "../../components/layout/StudentNavbar";
-import {
-  studentRequests,
-  requestStatistics,
-} from "../../data/StudentWorkspaceData";
+import api, { extractErrorMessage } from "../../services/api";
 
 import "./StudentWorkspace.css";
 
-const SUBMITTED_STORAGE_KEY = "studentSubmittedRequests";
-const DRAFT_STORAGE_KEY = "studentRequestDrafts";
-
-function readStorage(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
+// ==========================================
+// 2. HELPERS
+// ==========================================
 function getRequestDate(request) {
-  return (
+  const raw =
     request.requestDate ||
     request.lastUpdated ||
     request.updatedAt ||
     request.createdAt ||
-    request.savedAt ||
-    "—"
-  );
+    request.savedAt;
+
+  if (!raw) return "—";
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return String(raw);
+  return parsed.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function getMonthYearLabel(request) {
+  const raw = request.updatedAt || request.createdAt || request.savedAt;
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
 }
 
 function matchesDateFilter(request, dateFilter) {
   if (dateFilter === "All Dates") return true;
-
-  const date = getRequestDate(request);
-
-  if (date === "—") return false;
-
-  if (dateFilter === "November 2026") {
-    return date.includes("Nov 2026");
-  }
-
-  if (dateFilter === "December 2026") {
-    return date.includes("Dec 2026");
-  }
-
-  return true;
+  return getMonthYearLabel(request) === dateFilter;
 }
 
+// ==========================================
+// 3. MAIN COMPONENT
+// ==========================================
 function MyRequests() {
   const location = useLocation();
+  const queryClient = useQueryClient();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const [dateFilter, setDateFilter] = useState("All Dates");
+  const [actionMessage, setActionMessage] = useState("");
 
-  // Read saved requests and drafts from localStorage.
-  const [submittedRequests] = useState(() =>
-    readStorage(SUBMITTED_STORAGE_KEY)
-  );
-
-  const [drafts] = useState(() =>
-    readStorage(DRAFT_STORAGE_KEY)
-  );
-
-  // Keep existing mock requests and add submitted requests.
-  const allRequests = useMemo(() => {
-    return [
-      ...submittedRequests,
-      ...studentRequests,
-      ...drafts.map((draft) => ({
-        ...draft,
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["student-requests-and-drafts"],
+    queryFn: async () => {
+      const [reqRes, draftRes] = await Promise.all([
+        api.get("/requests/mine", { params: { limit: 50 } }),
+        api.get("/requests/drafts"),
+      ]);
+      const submittedRequests = (reqRes.data?.data?.requests || []).map((r) => ({
+        ...r,
+        id: r._id,
+        projectId: r.projectId?.slug || r.projectId?._id,
+        projectName: r.projectId?.title || "Unnamed project",
+        category: r.projectId?.category || "",
+        requestDate: getRequestDate(r),
+        lastUpdated: getRequestDate({ requestDate: r.updatedAt || r.createdAt }),
+      }));
+      const drafts = (draftRes.data?.data?.drafts || []).map((d) => ({
+        ...d,
+        id: d._id,
+        projectId: d.projectId?.slug || d.projectId?._id,
+        projectName: d.projectId?.title || "Unnamed project",
+        category: d.projectId?.category || "",
         status: "Draft",
-        requestDate: getRequestDate(draft),
-        lastUpdated:
-          draft.lastUpdated ||
-          draft.updatedAt ||
-          draft.savedAt ||
-          getRequestDate(draft),
-      })),
-    ];
+        requestDate: getRequestDate(d),
+        lastUpdated: getRequestDate({ requestDate: d.updatedAt || d.createdAt }),
+      }));
+      return { submittedRequests, drafts };
+    },
+  });
+
+  const submittedRequests = useMemo(
+    () => data?.submittedRequests || [],
+    [data]
+  );
+  const drafts = useMemo(() => data?.drafts || [], [data]);
+
+  async function handleDeleteDraft(draftId) {
+    try {
+      await api.delete(`/requests/drafts/${draftId}`);
+      setActionMessage("Draft deleted successfully.");
+      queryClient.invalidateQueries({ queryKey: ["student-requests-and-drafts"] });
+    } catch (err) {
+      setActionMessage(extractErrorMessage(err, "Unable to delete draft."));
+    }
+  }
+
+  const allRequests = useMemo(() => {
+    return [...submittedRequests, ...drafts];
   }, [submittedRequests, drafts]);
 
-  // Update existing statistics and include a separate Draft count.
+  const dateOptions = useMemo(() => {
+    return [
+      ...new Set(
+        allRequests.map((item) => getMonthYearLabel(item)).filter(Boolean)
+      ),
+    ];
+  }, [allRequests]);
+
   const updatedStatistics = useMemo(() => {
-    const statistics = requestStatistics.map((statistic) => {
-      if (statistic.label === "Total Requests") {
-        return {
-          ...statistic,
-          value: String(
-            Number(statistic.value) + submittedRequests.length
-          ).padStart(2, "0"),
-        };
-      }
+    const countByStatus = (status) =>
+      submittedRequests.filter((r) => r.status === status).length;
 
-      const additionalCount = submittedRequests.filter(
-        (request) => request.status === statistic.label
-      ).length;
-
-      return {
-        ...statistic,
+    return [
+      {
+        label: "Total Requests",
+        value: String(submittedRequests.length).padStart(2, "0"),
+      },
+      {
+        label: "Pending",
+        value: String(countByStatus("Pending")).padStart(2, "0"),
+      },
+      {
+        label: "Approved",
         value: String(
-          Number(statistic.value) + additionalCount
+          countByStatus("Approved") + countByStatus("Delivered")
         ).padStart(2, "0"),
-      };
-    });
-
-    statistics.push({
-      label: "Drafts",
-      value: String(drafts.length).padStart(2, "0"),
-    });
-
-    return statistics;
+      },
+      {
+        label: "Rejected",
+        value: String(countByStatus("Rejected")).padStart(2, "0"),
+      },
+      {
+        label: "Drafts",
+        value: String(drafts.length).padStart(2, "0"),
+      },
+    ];
   }, [submittedRequests, drafts]);
 
   // Search and filter requests.
@@ -222,14 +253,25 @@ function MyRequests() {
               aria-label="Filter by request date"
             >
               <option value="All Dates">All Dates</option>
-              <option value="November 2026">
-                November 2026
-              </option>
-              <option value="December 2026">
-                December 2026
-              </option>
+              {dateOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
             </select>
           </div>
+
+          {actionMessage && (
+            <p className="workspace-feedback" role="status" style={{ marginBottom: "12px" }}>
+              {actionMessage}
+            </p>
+          )}
+
+          {error && (
+            <p className="workspace-feedback" role="alert" style={{ marginBottom: "12px", color: "#9b2c2c" }}>
+              {extractErrorMessage(error, "Unable to load requests.")}
+            </p>
+          )}
 
           <div className="workspace-table-scroll">
             <table className="workspace-table requests-table">
@@ -272,20 +314,30 @@ function MyRequests() {
 
                     <td>
                       {request.status === "Draft" ? (
-                        request.projectId ? (
-                          <Link
-                            to={`/student/request-access/${request.projectId}`}
-                            state={{
-                              draftId: request.id,
-                            }}
+                        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+                          {request.projectId ? (
+                            <Link
+                              to={`/student/request-access/${request.projectId}`}
+                              state={{
+                                draftId: request.id,
+                              }}
+                              className="workspace-text-link"
+                            >
+                              Edit Draft
+                            </Link>
+                          ) : (
+                            <span>Unavailable</span>
+                          )}
+                          <button
+                            type="button"
                             className="workspace-text-link"
+                            style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "#9b2c2c" }}
+                            onClick={() => handleDeleteDraft(request.id)}
                           >
-                            Edit Draft
-                          </Link>
-                        ) : (
-                          <span>Unavailable</span>
-                        )
-                      ) : request.status === "Approved" ? (
+                            Delete
+                          </button>
+                        </div>
+                      ) : request.status === "Approved" || request.status === "Delivered" ? (
                         <Link
                           to={`/student/projects/${request.projectId}`}
                           className="workspace-text-link"
@@ -304,7 +356,15 @@ function MyRequests() {
                   </tr>
                 ))}
 
-                {filteredRequests.length === 0 && (
+                {isLoading && (
+                  <tr>
+                    <td colSpan="6" className="workspace-empty">
+                      Loading requests...
+                    </td>
+                  </tr>
+                )}
+
+                {!isLoading && filteredRequests.length === 0 && (
                   <tr>
                     <td colSpan="6" className="workspace-empty">
                       No requests match your filters.

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Bell,
@@ -10,142 +10,80 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
+import api, { extractErrorMessage } from "../../services/api";
 
 import "./AdminNotifications.css";
 
-const REQUESTS_KEY = "studentSubmittedRequests";
-const READ_KEY = "adminReadNotifications";
-
-function getRequests() {
-  try {
-    const stored = JSON.parse(
-      localStorage.getItem(REQUESTS_KEY) || "[]"
-    );
-
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
-}
-
-function getReadNotifications() {
-  try {
-    const stored = JSON.parse(
-      localStorage.getItem(READ_KEY) || "[]"
-    );
-
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
-}
-
-function getNotificationId(request, index) {
-  return request.id
-    ? String(request.id)
-    : `${request.email || request.student || "request"}-${index}`;
-}
-
-function getNotificationMessage(request) {
-  const student = request.student || "A student";
-  const project = request.projectName || "a project";
-
-  switch (request.status || "Pending") {
-    case "Approved":
-      return {
-        title: "Access request approved",
-        message: `${student}'s request for ${project} has been approved.`,
-        type: "approved",
-      };
-
-    case "Rejected":
-      return {
-        title: "Access request rejected",
-        message: `${student}'s request for ${project} has been rejected.`,
-        type: "rejected",
-      };
-
-    default:
-      return {
-        title: "New access request",
-        message: `${student} submitted a request for ${project}.`,
-        type: "pending",
-      };
-  }
-}
-
 function AdminNotifications() {
-  const [requests] = useState(getRequests);
-  const [readIds, setReadIds] = useState(getReadNotifications);
+  const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState("all");
   const [storageError, setStorageError] = useState("");
 
-  const notifications = useMemo(() => {
-    return requests
-      .map((request, index) => {
-        const id = getNotificationId(request, index);
-        const details = getNotificationMessage(request);
-
-        return {
-          id,
-          requestId: request.id,
-          student: request.student || "Unknown student",
-          email: request.email || "",
-          project: request.projectName || "Unnamed project",
-          date: request.lastUpdated || request.requestDate || "Date unavailable",
-          status: request.status || "Pending",
-          ...details,
-          isRead: readIds.includes(id),
-        };
-      })
-      .sort((a, b) => {
-        const dateA = Date.parse(a.date);
-        const dateB = Date.parse(b.date);
-
-        if (Number.isNaN(dateA) || Number.isNaN(dateB)) {
-          return 0;
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/notifications/mine", { params: { limit: 50 } })
+      .then((res) => {
+        if (active) {
+          const list = (res.data?.data?.notifications || []).map((n) => ({
+            ...n,
+            id: n._id,
+            requestId: n.relatedRequestId,
+            date: n.createdAt,
+            status:
+              n.type === "request_approved"
+                ? "Approved"
+                : n.type === "request_rejected"
+                ? "Rejected"
+                : "Pending",
+          }));
+          setNotifications(list);
         }
-
-        return dateB - dateA;
+      })
+      .catch((error) => {
+        if (active) {
+          setStorageError(extractErrorMessage(error, "Could not load notifications."));
+        }
       });
-  }, [requests, readIds]);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const unreadCount = notifications.filter(
     (notification) => !notification.isRead
   ).length;
 
-  const filteredNotifications = notifications.filter(
-    (notification) => {
-      if (filter === "unread") return !notification.isRead;
-      if (filter === "read") return notification.isRead;
-      return true;
-    }
+  const filteredNotifications = useMemo(
+    () =>
+      notifications.filter((notification) => {
+        if (filter === "unread") return !notification.isRead;
+        if (filter === "read") return notification.isRead;
+        return true;
+      }),
+    [notifications, filter]
   );
 
-  function saveReadIds(updatedIds) {
+  async function markAsRead(notificationId) {
     try {
-      localStorage.setItem(READ_KEY, JSON.stringify(updatedIds));
-      setReadIds(updatedIds);
-      setStorageError("");
-    } catch {
-      setStorageError(
-        "Could not save notification read status. Check browser storage."
+      await api.patch(`/notifications/${notificationId}/read`);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === notificationId ? { ...n, isRead: true } : n))
       );
+      setStorageError("");
+    } catch (error) {
+      setStorageError(extractErrorMessage(error, "Could not update notification."));
     }
   }
 
-  function markAsRead(notificationId) {
-    if (readIds.includes(notificationId)) return;
-
-    saveReadIds([...readIds, notificationId]);
-  }
-
-  function markAllAsRead() {
-    const allIds = notifications.map(
-      (notification) => notification.id
-    );
-
-    saveReadIds([...new Set([...readIds, ...allIds])]);
+  async function markAllAsRead() {
+    try {
+      await api.patch("/notifications/read-all");
+      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      setStorageError("");
+    } catch (error) {
+      setStorageError(extractErrorMessage(error, "Could not update notifications."));
+    }
   }
 
   return (
@@ -295,8 +233,16 @@ function AdminNotifications() {
                     <p>{notification.message}</p>
 
                     <div className="admin-notification-meta">
-                      <span>{notification.email || notification.student}</span>
-                      <span>{notification.date}</span>
+                      <span>{notification.type?.replace(/_/g, " ") || "System"}</span>
+                      <span>
+                        {notification.date
+                          ? new Date(notification.date).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </span>
                     </div>
 
                     <div className="admin-notification-actions">
@@ -327,8 +273,7 @@ function AdminNotifications() {
         </section>
 
         <p className="admin-notifications-storage-note">
-          Read status is saved in this browser only. Notifications are
-          derived from the locally stored access requests.
+          Notifications and read status are synchronized with the SafeDrive360 backend.
         </p>
       </main>
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Save } from "lucide-react";
 import AdminNavbar from "../../components/layout/AdminNavbar";
+import api, { extractErrorMessage } from "../../services/api";
 import "./AdminSettings.css";
 
 const DEFAULT_SETTINGS = {
@@ -12,19 +13,8 @@ const DEFAULT_SETTINGS = {
   notifyRequestUpdates: true,
 };
 
-function readSettings() {
-  try {
-    const saved = localStorage.getItem("adminSettings");
-    return saved
-      ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) }
-      : DEFAULT_SETTINGS;
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
-}
-
 function AdminSettings() {
-  const [settings, setSettings] = useState(readSettings);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -32,7 +22,18 @@ function AdminSettings() {
   const [messageType, setMessageType] = useState("success");
 
   useEffect(() => {
-    setSettings(readSettings());
+    let active = true;
+    api
+      .get("/admin/settings")
+      .then((res) => {
+        if (active && res.data?.data?.settings) {
+          setSettings({ ...DEFAULT_SETTINGS, ...res.data.data.settings });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   function updateSetting(field, value) {
@@ -42,20 +43,41 @@ function AdminSettings() {
     }));
   }
 
-  function handleSave(event) {
-    event.preventDefault();
-
+  async function handleTestSmtp() {
+    setMessage("");
     try {
-      localStorage.setItem("adminSettings", JSON.stringify(settings));
-      setMessage("Settings saved successfully.");
-      setMessageType("success");
-    } catch {
-      setMessage("Unable to save settings in this browser.");
+      const res = await api.post("/admin/settings/test-smtp");
+      setMessage(res.data?.message || "SMTP check completed.");
+      setMessageType(res.data?.success ? "success" : "error");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to test SMTP configuration."));
       setMessageType("error");
     }
   }
 
-  function handlePasswordChange(event) {
+  async function handleSave(event) {
+    event.preventDefault();
+
+    try {
+      const res = await api.patch("/admin/settings", {
+        name: settings.name,
+        allowAccessRequests: settings.allowAccessRequests,
+        showPublishedProjects: settings.showPublishedProjects,
+        notifyNewRequests: settings.notifyNewRequests,
+        notifyRequestUpdates: settings.notifyRequestUpdates,
+      });
+      if (res.data?.data?.settings) {
+        setSettings({ ...DEFAULT_SETTINGS, ...res.data.data.settings });
+      }
+      setMessage("Settings saved successfully.");
+      setMessageType("success");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to save settings."));
+      setMessageType("error");
+    }
+  }
+
+  async function handlePasswordChange(event) {
     event.preventDefault();
 
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -76,10 +98,20 @@ function AdminSettings() {
       return;
     }
 
-    setMessage(
-      "Password changes will be available after backend authentication is connected."
-    );
-    setMessageType("error");
+    try {
+      await api.patch("/users/me/password", {
+        currentPassword,
+        newPassword,
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setMessage("Password updated successfully.");
+      setMessageType("success");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Unable to update password."));
+      setMessageType("error");
+    }
   }
 
   return (
@@ -116,13 +148,12 @@ function AdminSettings() {
               </label>
 
               <label className="admin-settings-field">
-                <span>Email</span>
+                <span>Email (read-only)</span>
                 <input
                   type="email"
                   value={settings.email}
-                  onChange={(event) =>
-                    updateSetting("email", event.target.value)
-                  }
+                  readOnly
+                  disabled
                   placeholder="admin@example.com"
                 />
               </label>
@@ -259,6 +290,15 @@ function AdminSettings() {
               Email delivery configuration is managed securely on the server.
               No email credentials are stored here.
             </p>
+
+            <button
+              type="button"
+              className="admin-settings-secondary-button"
+              style={{ marginTop: "12px" }}
+              onClick={handleTestSmtp}
+            >
+              Test SMTP Configuration
+            </button>
           </section>
 
           {/* SAVE */}

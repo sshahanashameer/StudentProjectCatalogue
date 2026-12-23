@@ -1,6 +1,7 @@
 
-import { useMemo } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Mail,
@@ -11,72 +12,8 @@ import {
 } from "lucide-react";
 
 import AdminNavbar from "../../components/layout/AdminNavbar";
+import api from "../../services/api";
 import "./StudentDetails.css";
-
-const REQUESTS_KEY = "studentSubmittedRequests";
-const STUDENTS_KEY = "registeredStudents";
-
-function readStorage(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
-function buildStudents() {
-  const registeredStudents = readStorage(STUDENTS_KEY);
-  const requests = readStorage(REQUESTS_KEY);
-  const studentMap = new Map();
-
-  registeredStudents.forEach((student) => {
-    const email = (student.email || "").trim().toLowerCase();
-    const id = student.id || email || student.username;
-
-    if (!id) return;
-
-    studentMap.set(String(id), {
-      ...student,
-      id: String(id),
-      name: student.name || student.fullName || "Unnamed student",
-      email: student.email || "",
-      source: "Registered",
-      requests: [],
-    });
-
-    if (email) {
-      studentMap.set(email, studentMap.get(String(id)));
-    }
-  });
-
-  requests.forEach((request) => {
-    const email = (request.email || "").trim().toLowerCase();
-    const name = (request.student || "").trim();
-
-    if (!email && !name) return;
-
-    const key = email || name.toLowerCase();
-
-    if (!studentMap.has(key)) {
-      studentMap.set(key, {
-        id: email || key,
-        name: name || "Unknown student",
-        email: request.email || "",
-        source: "Request records",
-        requests: [],
-      });
-    }
-
-    const student = studentMap.get(key);
-
-    if (!student.requests.some((item) => item.id === request.id)) {
-      student.requests.push(request);
-    }
-  });
-
-  return Array.from(new Set(studentMap.values()));
-}
 
 function formatDate(value) {
   if (!value) return "Not available";
@@ -105,16 +42,62 @@ function getStatusClass(status) {
 
 function StudentDetails() {
   const { studentId } = useParams();
+  const queryClient = useQueryClient();
+  const [statusMessage, setStatusMessage] = useState("");
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
-  const student = useMemo(() => {
-    const decodedId = decodeURIComponent(studentId || "");
+  const { data: student = null, isLoading: loading } = useQuery({
+    queryKey: ["admin-student", studentId],
+    queryFn: async () => {
+      const res = await api.get(`/admin/users/${encodeURIComponent(studentId)}`);
+      const { user, requests = [] } = res.data?.data || {};
+      if (!user) return null;
+      return {
+        ...user,
+        id: user._id,
+        source: "Registered",
+        requests: requests.map((r) => ({
+          ...r,
+          id: r._id,
+          projectName: r.projectId?.title || "Unnamed project",
+          requestDate: r.createdAt,
+          lastUpdated: r.updatedAt,
+        })),
+      };
+    },
+    enabled: Boolean(studentId),
+  });
 
-    return buildStudents().find(
-      (item) =>
-        item.id === decodedId ||
-        item.email?.trim().toLowerCase() === decodedId.toLowerCase()
+  async function handleToggleActive() {
+    if (!student) return;
+    setUpdatingStatus(true);
+    setStatusMessage("");
+    try {
+      const res = await api.patch(`/admin/users/${student.id}/status`, {
+        isActive: !student.isActive,
+      });
+      setStatusMessage(res.data?.message || "Account status updated.");
+      queryClient.invalidateQueries({ queryKey: ["admin-student", studentId] });
+      queryClient.invalidateQueries({ queryKey: ["admin-students"] });
+    } catch (error) {
+      setStatusMessage(
+        error?.response?.data?.message || "Unable to update account status."
+      );
+    } finally {
+      setUpdatingStatus(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="admin-student-details-page">
+        <AdminNavbar active="students" />
+        <main className="admin-student-details-main">
+          <p>Loading student details...</p>
+        </main>
+      </div>
     );
-  }, [studentId]);
+  }
 
   if (!student) {
     return (
@@ -133,8 +116,7 @@ function StudentDetails() {
           <div className="admin-student-details-not-found">
             <h1>Student not found</h1>
             <p>
-              This student record may have been removed or is no longer
-              available in browser storage.
+              This student record may have been removed or is unavailable.
             </p>
             <Link to="/admin/students">Return to Student Directory</Link>
           </div>
@@ -183,16 +165,43 @@ function StudentDetails() {
             </p>
           </div>
 
-          <span
-            className={`admin-student-detail-source ${
-              student.source === "Registered"
-                ? "registered"
-                : "request-only"
-            }`}
-          >
-            {student.source}
-          </span>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+            <span
+              className={`admin-student-detail-source ${
+                student.isActive === false ? "request-only" : "registered"
+              }`}
+            >
+              {student.isActive === false ? "Deactivated" : "Active"}
+            </span>
+            <button
+              type="button"
+              onClick={handleToggleActive}
+              disabled={updatingStatus}
+              style={{
+                padding: "8px 14px",
+                borderRadius: "8px",
+                border: "1px solid #244B3D",
+                background: student.isActive === false ? "#244B3D" : "#fff",
+                color: student.isActive === false ? "#fff" : "#244B3D",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {updatingStatus
+                ? "Updating..."
+                : student.isActive === false
+                ? "Activate Account"
+                : "Deactivate Account"}
+            </button>
+          </div>
         </section>
+
+        {statusMessage && (
+          <p role="status" style={{ marginBottom: "14px", color: "#244B3D", fontSize: "13px" }}>
+            {statusMessage}
+          </p>
+        )}
 
         <section className="admin-student-profile-card">
           <div className="admin-student-avatar">
@@ -298,11 +307,7 @@ function StudentDetails() {
                       </td>
 
                       <td>
-                        <Link
-                          to={`/admin/requests?requestId=${encodeURIComponent(
-                            request.id
-                          )}`}
-                        >
+                        <Link to={`/admin/requests/${encodeURIComponent(request.id)}`}>
                           View request
                         </Link>
                       </td>

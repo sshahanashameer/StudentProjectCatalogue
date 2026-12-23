@@ -2,6 +2,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../components/layout/Navbar";
+import api, {
+  extractErrorMessage,
+  setAuthSession,
+} from "../../services/api";
 
 function AdminLogin() {
   const [emailOrCode, setEmailOrCode] = useState("");
@@ -10,25 +14,32 @@ function AdminLogin() {
 
   const navigate = useNavigate();
 
-  function handleLogin(event) {
+  async function handleLogin(event) {
     event.preventDefault();
-
-    // Temporary development-only login.
-    // Real authentication will be implemented with the backend.
-    if (!import.meta.env.DEV) {
-      setMessage("Authentication service is not connected yet.");
-      return;
-    }
+    setMessage("");
 
     if (!emailOrCode.trim() || !password.trim()) {
       setMessage("Please enter your login credentials.");
       return;
     }
 
-    localStorage.setItem("adminSession", "active");
-    localStorage.setItem("adminLoginCode", emailOrCode.trim());
+    try {
+      const response = await api.post("/auth/login", {
+        emailOrCode: emailOrCode.trim(),
+        password,
+      });
 
-    navigate("/admin/dashboard");
+      const { token, user } = response.data.data;
+      if (user?.role !== "Admin") {
+        setMessage("Admin access is required for this portal.");
+        return;
+      }
+
+      setAuthSession({ token, user });
+      navigate("/admin/dashboard");
+    } catch (error) {
+      setMessage(extractErrorMessage(error, "Invalid admin credentials."));
+    }
   }
 
   return (
@@ -246,12 +257,6 @@ function AdminLogin() {
                 className="mt-3 text-[12px] text-[#244B3D]"
               >
                 {message}
-              </p>
-            )}
-
-            {import.meta.env.DEV && (
-              <p className="mt-3 text-[11px] text-[#85877F]">
-                Development preview: any non-empty credentials will work.
               </p>
             )}
 

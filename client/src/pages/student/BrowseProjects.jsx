@@ -1,13 +1,14 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import StudentNavbar from "../../components/layout/StudentNavbar";
 import ProjectCard from "../../components/projects/ProjectCard";
-import projects from "../../data/Projects";
+import api, { normalizeProject } from "../../services/api";
 import "./BrowseProjects.css";
 
 const PAGE_SIZE = 6;
 
 function BrowseProjects() {
+  const [projects, setProjects] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [course, setCourse] = useState("All Courses");
@@ -15,24 +16,41 @@ function BrowseProjects() {
   const [sortOrder, setSortOrder] = useState("Newest First");
   const [currentPage, setCurrentPage] = useState(1);
 
+  useEffect(() => {
+    let active = true;
+    api
+      .get("/projects", { params: { limit: 50 } })
+      .then((res) => {
+        if (active) {
+          setProjects((res.data?.data?.projects || []).map(normalizeProject));
+        }
+      })
+      .catch(() => {
+        if (active) setProjects([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const categories = useMemo(
-    () => [...new Set(projects.map((project) => project.category))],
-    []
+    () => [...new Set(projects.map((project) => project.category).filter(Boolean))],
+    [projects]
   );
 
   const courses = useMemo(
-    () => [...new Set(projects.map((project) => project.course))],
-    []
+    () => [...new Set(projects.map((project) => project.course).filter(Boolean))],
+    [projects]
   );
 
   const technologies = useMemo(
     () =>
       [
         ...new Set(
-          projects.flatMap((project) => project.technologies)
+          projects.flatMap((project) => project.technologies || [])
         ),
       ].sort(),
-    []
+    [projects]
   );
 
   // Apply all active filters.
@@ -85,6 +103,7 @@ function BrowseProjects() {
 
     return result;
   }, [
+    projects,
     searchTerm,
     category,
     course,
